@@ -76,8 +76,9 @@ def create_app() -> Flask:
     app.register_blueprint(courses_bp, url_prefix="/api")
     app.register_blueprint(auth_bp, url_prefix="/api")
 
-    # Health check for uptime pings. Touches the DB with a trivial query so the
-    # 10-min cron keeps Render's dyno warm AND Turso's DB active.
+    # Health check for uptime pings. Touches the DB with a trivial query so an
+    # external pinger keeps Render's instance warm AND Turso's DB active.
+    # (GitHub's scheduled workflow was removed: it only ran every 8-12 hours.)
     @app.route('/api/health')
     @limiter.exempt
     def health():
