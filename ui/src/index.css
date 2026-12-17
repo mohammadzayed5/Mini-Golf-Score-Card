@@ -47,6 +47,17 @@ body {
   min-width: 320px;
 }
 
+/* html/body are pinned (position: fixed) to stop iOS rubber-banding the whole
+   WebView, so nothing scrolled once a list grew past the screen. #root is the
+   one scroll container for every page instead. */
+#root {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
 
 h1 {
   font-size: 3.2em;
@@ -484,7 +495,9 @@ body { display: block; }
 }
 /* === Play page === */
 .page.play {
-  padding: calc(env(safe-area-inset-top) + 20px) 16px 110px;
+  /* Room for the fixed Leaderboard + Finish buttons (2 x 48px + gap) and the
+     home indicator, so the last player can be scrolled clear of them */
+  padding: calc(env(safe-area-inset-top) + 20px) 16px calc(150px + env(safe-area-inset-bottom));
   overflow: hidden;
 }
 

@@ -5,6 +5,7 @@ import { getGuestData } from '../lib/storage'
 import { setSessionItem } from '../lib/capacitorStorage'
 import { sameName, applyGameEdit, firstOpenHole } from '../lib/gameEdit'
 import EditGameSheet from '../components/EditGameSheet'
+import { getActiveGame, setActiveGame, clearActiveGame } from '../lib/activeGame'
 
 
 export default function Play() {
@@ -31,7 +32,14 @@ export default function Play() {
                 //Get api/games/:id to fetch the game details from Flask
                 const res = await guestApiFetch(`/api/games/${id}`);
 
-                if(!res.ok) throw new Error(`HTTP ${res.status}`);
+                if(!res.ok) {
+                  //Deleted or not ours: stop reopening it on every launch
+                  if (res.status === 404 || res.status === 403) {
+                    const active = await getActiveGame();
+                    if (active && String(active.id) === String(id)) await clearActiveGame();
+                  }
+                  throw new Error(`HTTP ${res.status}`);
+                }
 
                 const data = await res.json();
                 if(!stopped) {
@@ -53,9 +61,24 @@ export default function Play() {
                   //Return to the hole they were on. With nothing remembered
                   //(new game, or resumed from History) go to the first hole
                   //that still needs a score.
-                  const savedHole = parseInt(sessionStorage.getItem(`game_${id}_currentHole`), 10);
+                  //sessionStorage is gone after iOS closes the app, so fall back
+                  //to the hole kept with the active game.
+                  const active = await getActiveGame();
+                  if (stopped) return;
+                  const sameGame = active && String(active.id) === String(loaded.id);
+                  let savedHole = parseInt(sessionStorage.getItem(`game_${id}_currentHole`), 10);
+                  if (!Number.isFinite(savedHole) && sameGame) savedHole = parseInt(active.hole, 10);
                   const startHole = Number.isFinite(savedHole) ? savedHole : (firstOpenHole(loaded) ?? 1);
-                  setHole(Math.min(Math.max(1, startHole), loaded.holes ?? 18));
+                  const clamped = Math.min(Math.max(1, startHole), loaded.holes ?? 18);
+                  setHole(clamped);
+
+                  //Remember this game so reopening the app brings it back.
+                  //A finished game is not "in progress" any more.
+                  if (loaded.finished_at) {
+                    if (sameGame) clearActiveGame();
+                  } else {
+                    setActiveGame(loaded.id, clamped);
+                  }
                 }
             } catch(e) {
               console.error(e)
@@ -158,8 +181,7 @@ export default function Play() {
     //Drop queued retries for players or holes that no longer exist
     setFailedScores(q => q.filter(f => next.players.includes(f.player) && f.hole <= next.holes));
     if (hole > next.holes) {
-      setHole(next.holes);
-      sessionStorage.setItem(`game_${id}_currentHole`, next.holes);
+      rememberHole(next.holes);
     }
     setShowEdit(false);
     if (players) rememberNewPlayers(players.filter(p => !game.players.includes(p)));
@@ -185,19 +207,14 @@ export default function Play() {
       console.warn('Could not save new players to the list:', e);
     }
   };
-  const prevHole = () => {
-    const newHole = Math.max(1, hole - 1);
+  //Show a hole and remember it, both for this session and across app restarts
+  const rememberHole = (newHole) => {
     setHole(newHole);
-    //Save current hole to sessionStorage
     sessionStorage.setItem(`game_${id}_currentHole`, newHole);
-  }
-  const nextHole = () => {
-    const maxHoles = game?.holes ?? 18;
-    const newHole = Math.min(maxHoles, hole + 1)
-    setHole(newHole);
-    //Save current hole to sessionStorage
-    sessionStorage.setItem(`game_${id}_currentHole`, newHole);
+    if (game && !game.finished_at) setActiveGame(game.id, newHole);
   };
+  const prevHole = () => rememberHole(Math.max(1, hole - 1));
+  const nextHole = () => rememberHole(Math.min(game?.holes ?? 18, hole + 1));
   const lastHole = game?.holes ?? 18;
     //Render an error view if loading failed
     if (!game && !error) {
@@ -341,6 +358,8 @@ export default function Play() {
               <button
                 className="leaderboard-cta"
                 onClick={async () => {
+                  //The round is over; stop offering to resume it
+                  await clearActiveGame();
                   if (game?.id === null) {
                     // Back up guest game data in cross-platform session storage
                     // (survives iOS WebView restarts) before navigating.

@@ -4,6 +4,7 @@ import { guestApiFetch } from '../lib/guestApi';
 import { getGuestWins, setGuestWins, getProcessedGames, setProcessedGames } from '../lib/storage';
 import { getSessionItem, removeSessionItem } from '../lib/capacitorStorage';
 import confetti from 'canvas-confetti';
+import { getActiveGame, clearActiveGame } from '../lib/activeGame';
 
 
 export default function Results() {
@@ -51,6 +52,16 @@ export default function Results() {
         });
     }, 250);
     };
+
+    //This game is finished now, so the app should not reopen it on launch
+    useEffect(() => {
+      getActiveGame()
+        .then(active => {
+          const gameId = id === 'guest' ? 'null' : String(id);
+          if (active && String(active.id) === gameId) return clearActiveGame();
+        })
+        .catch(() => {});
+    }, [id]);
 
     useEffect(() => {
         let stop = false;

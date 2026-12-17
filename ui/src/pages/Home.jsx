@@ -1,15 +1,25 @@
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import {useNavigate} from 'react-router-dom'
 import ball from "../assets/Newimage.png"
 import { useAuth } from '../contexts/AuthContext'
 import AuthPrompt from '../components/AuthPrompt'
 import Footer from '../components/Footer'
+import { getActiveGame, playPath } from '../lib/activeGame'
 
 
 export default function Home() {
     //useNavigate will allow me to programmatically move to another URL
     const navigate = useNavigate()
     const [showAuthPrompt, setShowAuthPrompt] = useState(false)
+    const [activeGame, setActiveGameState] = useState(null) //game left unfinished
+
+    useEffect(() => {
+        let stopped = false;
+        getActiveGame()
+            .then(g => { if (!stopped) setActiveGameState(g); })
+            .catch(() => {});
+        return () => { stopped = true };
+    }, [])
 
     // Auth context
     const { isAuthenticated, logout, user } = useAuth()
@@ -54,6 +64,16 @@ export default function Home() {
 
             {/* Mobile-friendly button*/}
             <img className="hero-ball" src={ball} alt="" aria-hidden />
+
+            {activeGame && (
+                <button
+                    className="cta start-round"
+                    onClick={() => navigate(playPath(activeGame))}
+                    aria-label="Continue the game in progress"
+                >
+                    ▶️ Continue Game (hole {activeGame.hole ?? 1})
+                </button>
+            )}
 
             <button
                 className="cta start-round"
