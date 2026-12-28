@@ -105,7 +105,7 @@ open "ios/App/App.xcworkspace"
 1. Click on "Assets" in left sidebar
 2. Expand "Assets.xcassets"
 3. Click on "AppIcon"
-4. Verify all icon sizes show your golf ball logo
+4. Verify all icon sizes show your windmill logo
    - Should see icons from 20x20 to 1024x1024
 
 ### 4.4 Verify Launch Screen

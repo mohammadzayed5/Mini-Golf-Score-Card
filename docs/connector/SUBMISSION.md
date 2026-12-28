@@ -6,7 +6,7 @@ Code: `api/oauth.py`, `api/mcp_server.py`, `api/mcp_tools.py`, `api/osm_search.p
 ## Before submitting
 1. Deploy the API and the website (the routing is in `netlify.toml`).
 2. Set `OSM_USER_AGENT` on Render to the app name and website, for example `MiniGolfScoreTracker (minigolfscoretracker.com)`. OpenStreetMap asks for this.
-3. Render sleeps when idle and takes 20 to 60 seconds to wake. Netlify stops waiting sooner, so the first request after a quiet spell can fail. Keep the API awake (a paid Render instance) before a reviewer tries it.
+3. The API stays on Render's free plan. A cron-job.org job calls `/api/health` every 10 minutes to keep it awake. Check that job is still running before a reviewer tries the connector.
 4. Use it once yourself in Claude and ChatGPT.
 5. Create a reviewer account with a few finished games, and type its login into the review form yourself.
 
@@ -18,7 +18,7 @@ Code: `api/oauth.py`, `api/mcp_server.py`, `api/mcp_tools.py`, `api/osm_search.p
 - **Website / docs:** https://minigolfscoretracker.com/connect
 - **Privacy:** https://minigolfscoretracker.com/privacy  **Terms:** https://minigolfscoretracker.com/terms
 - **Support:** support@minigolfscoretracker.com  **Company:** Zayed Software LLC
-- **Logo:** `app-view/public/windmill-logo.svg`
+- **Logo:** `app-view/public/icon-512.png` to upload, or `app-view/public/windmill-logo.svg`. Claude's directory uses Google's saved copy of the site icon.
 
 ## Test prompts
 | Say | Expect |

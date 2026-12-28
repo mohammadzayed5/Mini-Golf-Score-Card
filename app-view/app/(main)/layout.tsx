@@ -87,7 +87,9 @@ export default function RootLayout({
         {/* This makes Safari on iOS show the App Store download banner */}
         <meta name="apple-itunes-app" content={`app-id=${APP_ID}`} />
 
-        <link rel="icon" href="/favicon.png" type="image/png" sizes="48x48" />
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+        <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="icon" href="/windmill-logo.svg" type="image/svg+xml" />
 
         <ThemeStyle />

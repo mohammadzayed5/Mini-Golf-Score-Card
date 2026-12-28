@@ -1,4 +1,6 @@
-# Google Play listing (draft, nothing entered in Play Console yet)
+# Google Play listing
+
+The draft app exists in Play Console (Zayed Software LLC, created Dec 28, 2026: free, English US). The store listing below is saved there as a draft. Category, contact details and the App content answers are not entered yet.
 
 Package name: `com.minigolfscoretracker.app` (Android only; the iPhone app keeps its own ID). **It can never change after the first upload.**
 Version 1.4, code 1. Needs Android 6 or newer.
@@ -35,8 +37,8 @@ MADE FOR THE COURSE
 
 Course map data from OpenStreetMap contributors.
 
-## Still to make
-- At least 2 phone screenshots. The icon and feature graphic are in `docs/play-store/`.
+## Graphics
+All in `docs/play-store/`: icon, feature graphic and 4 phone screenshots. The screenshots are the app's own screens at phone size, taken in a browser, not on an Android phone.
 
 ## App content answers (check each one before submitting)
 - **Ads:** No. Ads are switched off in the Android build. Change this if Android ad units are added.

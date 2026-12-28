@@ -91,7 +91,11 @@ def _handle(user, msg):
             "protocolVersion": asked if asked in SUPPORTED_VERSIONS else SUPPORTED_VERSIONS[0],
             "capabilities": {"tools": {"listChanged": False}},
             "serverInfo": {"name": "mini-golf-score-tracker", "title": "Mini Golf Score Tracker",
-                           "version": "1.0.0", "websiteUrl": ISSUER},
+                           "version": "1.0.0", "websiteUrl": ISSUER,
+                           "icons": [
+                               {"src": f"{ISSUER}/icon-192.png", "mimeType": "image/png", "sizes": ["192x192"]},
+                               {"src": f"{ISSUER}/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"]},
+                           ]},
             "instructions": INSTRUCTIONS,
         })
     if method == "ping":
