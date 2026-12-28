@@ -1,0 +1,14 @@
+{
+  "resource": "https://minigolfscoretracker.com/mcp",
+  "authorization_servers": [
+    "https://minigolfscoretracker.com"
+  ],
+  "scopes_supported": [
+    "minigolf"
+  ],
+  "bearer_methods_supported": [
+    "header"
+  ],
+  "resource_name": "Mini Golf Score Tracker",
+  "resource_documentation": "https://minigolfscoretracker.com/connect"
+}

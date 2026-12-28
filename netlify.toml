@@ -38,6 +38,58 @@
   to = "/"
   status = 301
 
+# Connector for Claude, ChatGPT and other assistants (api/oauth.py, mcp_server.py).
+# The two discovery documents are static so they answer even while the API is
+# asleep. Approval happens on a page in the web app; the rest goes to the API.
+[[redirects]]
+  from = "/.well-known/oauth-protected-resource"
+  to = "/connector/protected-resource.json"
+  status = 200
+
+[[redirects]]
+  from = "/.well-known/oauth-protected-resource/mcp"
+  to = "/connector/protected-resource.json"
+  status = 200
+
+[[redirects]]
+  from = "/.well-known/oauth-authorization-server"
+  to = "/connector/authorization-server.json"
+  status = 200
+
+[[redirects]]
+  from = "/oauth/authorize"
+  to = "/web/connect"
+  status = 302
+
+[[redirects]]
+  from = "/oauth/*"
+  to = "https://mini-golf-score-card.onrender.com/oauth/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/mcp"
+  to = "https://mini-golf-score-card.onrender.com/mcp"
+  status = 200
+
+[[headers]]
+  for = "/.well-known/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Content-Type = "application/json"
+
+[[headers]]
+  for = "/connector/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
+# No other site may show the app inside itself and trick someone into
+# pressing Allow.
+[[headers]]
+  for = "/web/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+
 # SPA fallback for the Vite app under /web
 [[redirects]]
   from = "/web"

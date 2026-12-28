@@ -10,7 +10,8 @@ export const useAdMob = () => useContext(AdMobContext);
 
 export const AdMobProvider = ({ children }) => {
   const [isInitialized, setIsInitialized] = useState(false);
-  const isNativePlatform = Capacitor.isNativePlatform();
+  // iOS only for now: the ad units in AdBanner.jsx belong to the iOS AdMob app.
+  const isNativePlatform = Capacitor.getPlatform() === 'ios';
 
   useEffect(() => {
     // Only initialize AdMob once, at the app level, on native platforms

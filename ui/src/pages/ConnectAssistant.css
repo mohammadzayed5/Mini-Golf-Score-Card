@@ -1,0 +1,71 @@
+.connect-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+}
+.connect-card {
+  width: 100%;
+  max-width: 460px;
+  box-sizing: border-box;
+  padding: 24px;
+  border-radius: 20px;
+  background: #182234;
+  border: 1px solid rgba(124, 247, 193, 0.2);
+  color: #eaf2ff;
+  text-align: left;
+}
+.connect-brand { margin: 0 0 12px; color: var(--mint); font-weight: 700; font-size: 14px; }
+.connect-card h1 { margin: 0 0 10px; font-size: 26px; line-height: 1.2; color: #fff; overflow-wrap: anywhere; }
+.connect-card h2 { margin: 16px 0 6px; font-size: 16px; color: #fff; }
+.connect-card ul { margin: 0; padding-left: 20px; line-height: 1.6; }
+.connect-note { margin: 0 0 12px; color: #c9d6f2; line-height: 1.5; overflow-wrap: anywhere; }
+.connect-note.small { margin: 12px 0 0; font-size: 14px; text-align: center; }
+.connect-lists { margin-bottom: 18px; }
+.connect-form { display: grid; gap: 8px; }
+.connect-form label { font-weight: 600; font-size: 14px; }
+.connect-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(124, 247, 193, 0.35);
+  background: #0f1b19;
+  color: #fff;
+  font-size: 16px;
+}
+.connect-form .cta { width: 100%; margin: 8px 0 0; }
+.connect-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.connect-actions .cta { width: 100%; margin: 0; min-width: 0; }
+.connect-link {
+  background: none;
+  border: 0;
+  padding: 10px;
+  color: var(--mint);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+.connect-link.inline { padding: 0; }
+.connect-error {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(248, 113, 113, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  color: #ffd5d5;
+  line-height: 1.5;
+}
+.connect-card .cta {
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(124, 247, 193, 0.5);
+  background: transparent;
+  color: var(--mint);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.connect-card .cta.primary { background: var(--mint); color: #0b1f1a; border-color: var(--mint); }
+.connect-card .cta:disabled { opacity: 0.6; cursor: default; }

@@ -17,5 +17,9 @@
       "splashFullScreen": true,
       "splashImmersive": true
     }
+  },
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto",
+    "backgroundColor": "#0f1b19"
   }
 }

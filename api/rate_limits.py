@@ -37,6 +37,12 @@ SHARE_CREATE_LIMITS = "20 per minute"
 PLACE_READ_LIMITS = "60 per minute"
 PLACE_RATING_LIMITS = "10 per minute; 60 per hour"
 
+# Connector. Requests arrive through minigolfscoretracker.com and from the
+# assistants' own servers, so many people share one address. Sign-in codes and
+# tokens are too long to guess; /mcp is counted per connection (mcp_server.py).
+OAUTH_LIMITS = "120 per minute"
+MCP_LIMITS = "120 per minute"
+
 limiter = Limiter(
     key_func=get_remote_address,
     default_limits=DEFAULT_LIMITS,

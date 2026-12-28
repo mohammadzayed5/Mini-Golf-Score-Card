@@ -93,6 +93,31 @@ def post_place_rating(current_user, place_id):
     return jsonify(place_summary(pid, user_id=user_id, device_id=device_id))
 
 
+def build_leaderboard(pid: str, period: str, holes: int | None) -> dict:
+    """Shared by the route below and the connector (mcp_tools.py)."""
+    rows = place_leaderboard_rows(pid, period)
+
+    counts: dict[int, int] = {}
+    for r in rows:
+        counts[r["holes"]] = counts.get(r["holes"], 0) + 1
+    if holes is None and counts:
+        holes = max(counts, key=lambda h: (counts[h], h))
+
+    entries = sorted(
+        (r for r in rows if r["holes"] == holes),
+        key=lambda r: (r["total"], r["played_at"] or ""),
+    )[:LEADERBOARD_SIZE]
+
+    return {
+        "place_id": pid,
+        "place_name": place_display_name(pid),
+        "period": period,
+        "holes": holes,
+        "available_holes": sorted(counts),
+        "entries": entries,
+    }
+
+
 @bp.get("/places/<path:place_id>/leaderboard")
 @limiter.limit(PLACE_READ_LIMITS)
 def get_place_leaderboard(place_id):
@@ -103,31 +128,9 @@ def get_place_leaderboard(place_id):
     if period not in ("week", "all"):
         return jsonify({"errors": {"period": "period must be week or all"}}), 400
 
-    rows = place_leaderboard_rows(pid, period)
-
-    counts: dict[int, int] = {}
-    for r in rows:
-        counts[r["holes"]] = counts.get(r["holes"], 0) + 1
-    available = sorted(counts)
-
     holes = request.args.get("holes")
     try:
         holes = int(holes) if holes not in (None, "") else None
     except ValueError:
         return jsonify({"errors": {"holes": "holes must be a number"}}), 400
-    if holes is None and counts:
-        holes = max(counts, key=lambda h: (counts[h], h))
-
-    entries = sorted(
-        (r for r in rows if r["holes"] == holes),
-        key=lambda r: (r["total"], r["played_at"] or ""),
-    )[:LEADERBOARD_SIZE]
-
-    return jsonify({
-        "place_id": pid,
-        "place_name": place_display_name(pid),
-        "period": period,
-        "holes": holes,
-        "available_holes": available,
-        "entries": entries,
-    })
+    return jsonify(build_leaderboard(pid, period, holes))

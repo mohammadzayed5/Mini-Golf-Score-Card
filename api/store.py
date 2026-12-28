@@ -641,6 +641,15 @@ def delete_user(user_id: int) -> bool:
             # Delete the user's course ratings
             cursor.execute("DELETE FROM place_ratings WHERE user_id = ?", (user_id,))
 
+            # End every assistant connection (oauth.py)
+            cursor.execute(
+                "DELETE FROM oauth_tokens WHERE grant_id IN "
+                "(SELECT id FROM oauth_grants WHERE user_id = ?)",
+                (user_id,),
+            )
+            cursor.execute("DELETE FROM oauth_grants WHERE user_id = ?", (user_id,))
+            cursor.execute("DELETE FROM oauth_codes WHERE user_id = ?", (user_id,))
+
             # Finally, delete the user account
             cursor.execute("DELETE FROM users WHERE id = ?", (user_id,))
 
@@ -869,3 +878,91 @@ def place_display_name(place_id: str) -> str | None:
         )
         row = cursor.fetchone()
         return row[0] if row else None
+
+
+# --- Bulk writes for the connector -------------------------------------------
+# Each statement is a separate trip to Turso, so these write a whole scorecard
+# in one statement instead of one per hole.
+
+def _upsert_scores(cursor, game_id, rows):
+    """rows: [(player, hole_index, score or None)]"""
+    cursor.execute(
+        "INSERT INTO scores (game_id, player_name, hole_number, score) VALUES "
+        + ", ".join("(?, ?, ?, ?)" for _ in rows)
+        + " ON CONFLICT (game_id, player_name, hole_number) DO UPDATE SET score = excluded.score",
+        [v for player, hole, score in rows for v in (game_id, player, hole, score)]
+    )
+
+
+def create_scorecard(user_id, name, holes, players, *, scores=None, place_id=None,
+                     place_name=None, played_at=None) -> dict:
+    """A new game with every score already in place. With played_at
+    ("YYYY-MM-DD HH:MM:SS") it is saved as a finished game from that time."""
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO games (user_id, name, holes, place_id, place_name, created_at, finished_at) "
+            "VALUES (?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP), ?)",
+            (user_id, name, holes, place_id, place_name, played_at, played_at)
+        )
+        game_id = cursor.lastrowid
+        cursor.execute(
+            "INSERT INTO game_players (game_id, player_name, position) VALUES "
+            + ", ".join("(?, ?, ?)" for _ in players),
+            [v for i, p in enumerate(players) for v in (game_id, p, i)]
+        )
+        _upsert_scores(cursor, game_id, [
+            (p, h, scores[p][h] if scores else None) for p in players for h in range(holes)])
+        conn.commit()
+    return get_game(game_id, user_id)
+
+
+def set_scores(game_id, rows) -> None:
+    """Several scores at once. The caller has checked ownership and values."""
+    with get_db() as conn:
+        _upsert_scores(conn.cursor(), game_id, rows)
+        conn.commit()
+
+
+def edit_scorecard(game: dict, *, name=None, holes=None, add_players=(), renames=()) -> None:
+    """Change a game without disturbing scores that stay. The caller has
+    checked ownership, names and limits. renames: [(old, new)]"""
+    gid, old_holes, new_holes = game["id"], game["holes"], holes or game["holes"]
+    with get_db() as conn:
+        cursor = conn.cursor()
+        if name or new_holes != old_holes:
+            cursor.execute("UPDATE games SET name = ?, holes = ? WHERE id = ?",
+                           (name or game["name"], new_holes, gid))
+        if new_holes < old_holes:
+            cursor.execute("DELETE FROM scores WHERE game_id = ? AND hole_number >= ?", (gid, new_holes))
+        for old, new in renames:
+            for table in ("game_players", "scores"):
+                cursor.execute(f"UPDATE {table} SET player_name = ? WHERE game_id = ? AND player_name = ?",
+                               (new, gid, old))
+        blank = []
+        if new_holes > old_holes:
+            renamed = dict(renames)
+            blank += [(renamed.get(p, p), h, None) for p in game["players"] for h in range(old_holes, new_holes)]
+        if add_players:
+            start = len(game["players"])
+            cursor.execute(
+                "INSERT INTO game_players (game_id, player_name, position) VALUES "
+                + ", ".join("(?, ?, ?)" for _ in add_players),
+                [v for i, p in enumerate(add_players) for v in (gid, p, start + i)]
+            )
+            blank += [(p, h, None) for p in add_players for h in range(new_holes)]
+        if blank:
+            _upsert_scores(cursor, gid, blank)
+        conn.commit()
+
+
+def ratings_for_places(place_ids) -> dict:
+    """{place_id: (average, count)} for the places that have ratings."""
+    if not place_ids:
+        return {}
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT place_id, AVG(stars), COUNT(*) FROM place_ratings WHERE place_id IN ("
+            + ",".join("?" for _ in place_ids) + ") GROUP BY place_id", list(place_ids))
+        return {pid: (round(float(avg), 1), int(n)) for pid, avg, n in cursor.fetchall()}

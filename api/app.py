@@ -15,6 +15,8 @@ from players import bp as players_bp
 from courses import bp as courses_bp
 from auth import bp as auth_bp
 from places import bp as places_bp
+from oauth import bp as oauth_bp, api_bp as oauth_api_bp
+from mcp_server import bp as mcp_bp
 from database import init_db
 from rate_limits import limiter, init_limits
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -77,6 +79,10 @@ def create_app() -> Flask:
     app.register_blueprint(courses_bp, url_prefix="/api")
     app.register_blueprint(auth_bp, url_prefix="/api")
     app.register_blueprint(places_bp, url_prefix="/api")
+    app.register_blueprint(oauth_api_bp, url_prefix="/api")
+    #The connector for Claude and ChatGPT: sign-in at /oauth, tools at /mcp
+    app.register_blueprint(oauth_bp)
+    app.register_blueprint(mcp_bp)
 
     # Health check for uptime pings. Touches the DB with a trivial query so an
     # external pinger keeps Render's instance warm AND Turso's DB active.
@@ -99,7 +105,7 @@ def create_app() -> Flask:
         return Response(content, mimetype='text/plain')
 
     #This enables Flask CORS for all /api/* routes so Iphone can call api
-    CORS(app, resources={r"/api/*": {"origins": ["https://minigolfscoretracker.com", "http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174", "http://127.0.0.1:5174", "capacitor://localhost", "ionic://localhost", "http://localhost"], "supports_credentials":True}})
+    CORS(app, resources={r"/api/*": {"origins": ["https://minigolfscoretracker.com", "http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174", "http://127.0.0.1:5174", "capacitor://localhost", "ionic://localhost", "http://localhost", "https://localhost"], "supports_credentials":True}})
 
     # Kick off schema init in the background — first request may see the DB
     # a moment before tables exist, but that's fine for CREATE IF NOT EXISTS.

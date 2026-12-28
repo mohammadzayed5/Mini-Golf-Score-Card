@@ -318,6 +318,56 @@ def init_db():
         cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_place_ratings_user ON place_ratings(place_id, user_id)")
         cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_place_ratings_device ON place_ratings(place_id, device_id)")
 
+        # Connector sign-in (oauth.py). Codes and tokens are stored as hashes.
+        # Times are Unix seconds. A grant is one "person connected assistant".
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS oauth_clients (
+                client_id TEXT PRIMARY KEY,
+                client_name TEXT NOT NULL,
+                redirect_uris TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            )
+        """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS oauth_codes (
+                code_hash TEXT PRIMARY KEY,
+                client_id TEXT NOT NULL,
+                user_id INTEGER NOT NULL,
+                redirect_uri TEXT NOT NULL,
+                code_challenge TEXT NOT NULL,
+                expires_at INTEGER NOT NULL,
+                grant_id TEXT
+            )
+        """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS oauth_grants (
+                id TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL,
+                client_id TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                last_used_at INTEGER
+            )
+        """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS oauth_tokens (
+                token_hash TEXT PRIMARY KEY,
+                grant_id TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                expires_at INTEGER NOT NULL,
+                used_at INTEGER
+            )
+        """)
+        # Course searches kept for a day (osm_search.py). Nothing personal.
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS osm_cache (
+                cache_key TEXT PRIMARY KEY,
+                data TEXT NOT NULL,
+                fetched_at INTEGER NOT NULL
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_oauth_grants_user ON oauth_grants(user_id)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_oauth_tokens_grant ON oauth_tokens(grant_id)")
+
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_games_user_id ON games(user_id)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_game_players_game_id ON game_players(game_id)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_scores_game_id ON scores(game_id)")

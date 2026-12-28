@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import ConnectedAssistants from '../components/ConnectedAssistants';
 import './AccountSettings.css';
 
 export default function AccountSettings() {
@@ -53,6 +54,8 @@ export default function AccountSettings() {
                         <span className="info-value">{user?.username}</span>
                     </div>
                 </div>
+
+                <ConnectedAssistants />
 
                 <div className="danger-zone">
                     <h2>Warning!</h2>

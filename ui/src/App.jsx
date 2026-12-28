@@ -23,6 +23,7 @@ const About = lazy(() => import('./pages/About.jsx'))
 const Contact = lazy(() => import('./pages/Contact.jsx'))
 const Help = lazy(() => import('./pages/Help.jsx'))
 const AccountSettings = lazy(() => import('./pages/AccountSettings.jsx'))
+const ConnectAssistant = lazy(() => import('./pages/ConnectAssistant.jsx'))
 
 //Only once per app launch (StrictMode runs effects twice in dev)
 let checkedResume = false;
@@ -104,6 +105,8 @@ export default function App() {
             {/* Splat, not /course/:placeId/leaderboard: the encoded place id has a %2F the router may decode */}
             <Route path="/course/*" element={<CourseLeaderboard />} />
             <Route path="/daily" element={<DailyGame />} />
+            {/* Claude, ChatGPT and others send people here to approve access */}
+            <Route path="/connect" element={<ConnectAssistant />} />
           </Routes>
         </Suspense>
     </AdMobProvider>
