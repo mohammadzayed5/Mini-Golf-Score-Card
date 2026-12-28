@@ -6,9 +6,9 @@ Code: `api/oauth.py`, `api/mcp_server.py`, `api/mcp_tools.py`, `api/osm_search.p
 ## Before submitting
 1. Deploy the API and the website (the routing is in `netlify.toml`).
 2. Set `OSM_USER_AGENT` on Render to the app name and website, for example `MiniGolfScoreTracker (minigolfscoretracker.com)`. OpenStreetMap asks for this.
-3. The API stays on Render's free plan. A cron-job.org job calls `/api/health` every 10 minutes to keep it awake. Check that job is still running before a reviewer tries the connector.
+3. The API runs on a paid Render instance (0.5 CPU, 512 MB) since Dec 28, 2026, so it does not sleep. Check `/api/health` before a reviewer tries the connector.
 4. Use it once yourself in Claude and ChatGPT.
-5. Create a reviewer account with a few finished games, and type its login into the review form yourself.
+5. Done Dec 28, 2026: reviewer account `minigolfreviewer` with 3 finished games (Sam, Ana, Leo). Mohammad has the password and types it into the review forms. It is not stored here.
 
 ## Listing
 - **Name:** Mini Golf Score Tracker
