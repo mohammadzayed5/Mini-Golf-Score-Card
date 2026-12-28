@@ -1,10 +1,11 @@
 import {useEffect, useState} from 'react'
 import {useNavigate} from 'react-router-dom'
-import ball from "../assets/Newimage.png"
+import logo from "../assets/windmill-logo.svg"
 import { useAuth } from '../contexts/AuthContext'
 import AuthPrompt from '../components/AuthPrompt'
 import Footer from '../components/Footer'
 import { getActiveGame, playPath } from '../lib/activeGame'
+import './Home.css'
 
 
 export default function Home() {
@@ -63,7 +64,7 @@ export default function Home() {
             )}
 
             {/* Mobile-friendly button*/}
-            <img className="hero-ball" src={ball} alt="" aria-hidden />
+            <img className="home-logo" src={logo} alt="" aria-hidden />
 
             {activeGame && (
                 <button
@@ -82,6 +83,15 @@ export default function Home() {
             >
                 ⛳️Start New Game🏌🏽
             </button>
+
+            <div className="home-more">
+                <button onClick={() => navigate('/join')}>
+                    <span aria-hidden>👥</span> Join a Game
+                </button>
+                <button onClick={() => navigate('/daily')}>
+                    <span aria-hidden>🎯</span> Daily 3 Holes
+                </button>
+            </div>
 
             {/* Auth prompt when needed */}
             {showAuthPrompt && (

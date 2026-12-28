@@ -1,0 +1,290 @@
+/* Live shared scorecards, join page, course panel and course leaderboard.
+   Builds on the teal look in index.css (--mint, --mint-soft, --bg-deep,
+   .sheet*, .cta, .panel-title). */
+
+/* ---------- Play: Share button, live badge ---------- */
+.coursename { flex-wrap: wrap; justify-content: center; }
+.share-btn { display: inline-flex; align-items: center; gap: 6px; }
+.share-btn.live {
+  background: rgba(124, 247, 193, 0.12);
+  border-color: var(--mint);
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--mint);
+  box-shadow: 0 0 0 0 rgba(124, 247, 193, 0.6);
+  animation: live-pulse 1.8s ease-out infinite;
+  display: inline-block;
+}
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(124, 247, 193, 0.6); }
+  70% { box-shadow: 0 0 0 8px rgba(124, 247, 193, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(124, 247, 193, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(124, 247, 193, 0.4);
+  color: var(--mint);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+/* Empty hole: a dash, dimmer than a real score (0 included) */
+.pill.round.score-value.empty { color: #8fa3b8; }
+.play-controls .pill.round:disabled { opacity: 0.4; }
+
+.joiner-finish-note {
+  margin: 0;
+  text-align: center;
+  color: #c9d6f2;
+  font-size: 14px;
+}
+
+.shared-ended {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(124, 247, 193, 0.1);
+  border: 1px solid rgba(124, 247, 193, 0.45);
+  color: #eaf7f1;
+  text-align: center;
+}
+.shared-ended strong { font-size: 18px; color: var(--mint); }
+.shared-ended span { color: #c9d6f2; font-size: 14px; }
+
+/* Shared button look for pages outside .results (which styles .cta itself) */
+.shared-ended .cta,
+.join-page .cta,
+.page .cta.join-retry,
+.course-panel .cta {
+  height: 48px;
+  margin-top: 6px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(18, 31, 29, 0.7);
+  color: #eaf7f1;
+  font-weight: 800;
+  font-size: 16px;
+  width: 100%;
+  cursor: pointer;
+}
+.shared-ended .cta.primary,
+.join-page .cta.primary {
+  background: linear-gradient(180deg, var(--mint), var(--mint-soft));
+  color: #073d2b;
+  border: none;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.join-page .cta:disabled { opacity: 0.45; cursor: not-allowed; }
+.page .cta.join-retry { margin-top: 16px; }
+
+/* ---------- Share sheet ---------- */
+.share-note { margin: 0 0 12px; color: #c9d6f2; font-size: 15px; line-height: 1.45; }
+.share-note.muted { opacity: 0.75; font-size: 13px; }
+.share-code {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin: 6px 0 14px;
+}
+.share-code span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  border-radius: 12px;
+  background: #212937;
+  border: 1px solid rgba(124, 247, 193, 0.35);
+  color: var(--mint);
+  font-size: 28px;
+  font-weight: 900;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.share-link { display: flex; gap: 8px; margin-bottom: 12px; }
+.share-link input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #121c1b;
+  color: #eaf7f1;
+  font-size: 14px;
+}
+.share-link button {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--mint);
+  background: transparent;
+  color: var(--mint);
+  font-weight: 800;
+}
+.share-primary { width: 100%; }
+.share-stop {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  background: transparent;
+  border: none;
+  color: #ff8f8f;
+  font-size: 13px;
+  font-weight: 600;
+}
+.sheet-actions.one { grid-template-columns: 1fr; }
+
+/* ---------- Join page ---------- */
+.join-intro { color: #c9d6f2; margin: 0 0 18px; }
+.join-form { display: grid; gap: 8px; max-width: 420px; }
+.join-label { color: #c9d6f2; font-size: 13px; font-weight: 700; }
+.join-input {
+  height: 64px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 2px solid rgba(124, 247, 193, 0.4);
+  background: #121c1b;
+  color: var(--mint);
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 10px;
+  text-transform: uppercase;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.join-input:focus { outline: none; border-color: var(--mint); }
+.join-help { margin: 0 0 8px; color: #8fa3b8; font-size: 13px; }
+
+/* ---------- Results: course panel ---------- */
+.course-panel {
+  margin: 14px 0 6px;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  border-radius: 16px;
+  background: rgba(18, 31, 29, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.course-optin {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  cursor: pointer;
+  color: #eaf7f1;
+}
+.course-optin input {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  accent-color: var(--mint);
+  flex-shrink: 0;
+}
+.course-optin span { display: grid; gap: 2px; }
+.course-optin small { color: #8fa3b8; font-size: 12px; line-height: 1.4; }
+.course-optin.busy { opacity: 0.7; }
+.course-msg { margin: 0; color: #c9d6f2; font-size: 13px; }
+.course-rate { display: grid; gap: 6px; }
+.course-rate-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  color: #eaf7f1;
+  font-weight: 700;
+}
+.course-rate-avg { color: #c9d6f2; font-size: 13px; font-weight: 600; }
+.stars { display: flex; gap: 4px; }
+.star {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 32px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: transform 0.1s ease, color 0.1s ease;
+}
+.star.on { color: #fbbf24; }
+.star:active { transform: scale(0.9); }
+.star:disabled { cursor: default; }
+.course-panel .cta.course-lb-link { margin-top: 0; }
+
+/* ---------- Course leaderboard page ---------- */
+.course-lb-title { margin-bottom: 4px; }
+.course-lb-sub { margin: 0 0 14px; color: #c9d6f2; font-size: 14px; }
+.lb-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: #121c1b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.lb-tab {
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #c9d6f2;
+  font-weight: 800;
+}
+.lb-tab.active {
+  background: linear-gradient(180deg, var(--mint), var(--mint-soft));
+  color: #073d2b;
+}
+.lb-holes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.lb-chip {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(124, 247, 193, 0.4);
+  background: transparent;
+  color: var(--mint);
+  font-weight: 700;
+  font-size: 13px;
+}
+.lb-chip.active { background: rgba(124, 247, 193, 0.18); border-color: var(--mint); }
+.lb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lb-row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #212937;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.lb-row.first { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
+.lb-rank { text-align: center; font-weight: 900; color: var(--mint); font-size: 18px; }
+.lb-who { display: grid; min-width: 0; }
+.lb-name { color: #eaf7f1; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-date { color: #8fa3b8; font-size: 12px; }
+.lb-total { color: var(--mint); font-weight: 900; font-size: 22px; }
+.lb-empty {
+  padding: 18px;
+  border-radius: 16px;
+  background: #121c1b;
+  border: 1px dashed rgba(124, 247, 193, 0.3);
+  color: #c9d6f2;
+  text-align: center;
+}
+.lb-empty p { margin: 4px 0; }

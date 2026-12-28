@@ -122,3 +122,20 @@ export const apiFetch = async (path, opts = {}) => {
         throw error;
     }
 };
+
+// --- Device id ---------------------------------------------------------------
+// A random id kept on this device so a guest can rate a course once (and
+// change their rating) without an account. Not tied to anything else.
+const DEVICE_ID_KEY = 'device_id';
+
+export async function getDeviceId() {
+    let id = await getItem(DEVICE_ID_KEY);
+    if (typeof id === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(id)) return id;
+    id = (globalThis.crypto?.randomUUID?.() ??
+        `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`);
+    await setItem(DEVICE_ID_KEY, id);
+    return id;
+}
+
+// Path for a place endpoint. place ids contain ":" and "/", so encode them.
+export const placePath = (placeId, rest) => `/api/places/${encodeURIComponent(placeId)}/${rest}`;

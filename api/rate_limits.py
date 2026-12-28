@@ -24,6 +24,19 @@ DEFAULT_LIMITS = ["120 per minute"]
 REGISTER_LIMITS = "5 per minute; 20 per hour"
 LOGIN_LIMITS = "10 per minute; 50 per hour"
 
+# Live shared scorecards. Every phone in a group polls GET /api/shared/<code>
+# every ~3.5s (about 17 a minute each), and a group on one Wi-Fi shares one
+# IP, so these get their own, roomier limits instead of DEFAULT_LIMITS.
+# A route with its own limit is not also counted against the default.
+# Guessing codes stays hopeless: 31^6 is ~890 million codes.
+SHARED_READ_LIMITS = "300 per minute"
+SHARED_WRITE_LIMITS = "200 per minute"
+SHARE_CREATE_LIMITS = "20 per minute"
+
+# Course places. Reads are cheap; ratings are writes anyone can make.
+PLACE_READ_LIMITS = "60 per minute"
+PLACE_RATING_LIMITS = "10 per minute; 60 per hour"
+
 limiter = Limiter(
     key_func=get_remote_address,
     default_limits=DEFAULT_LIMITS,

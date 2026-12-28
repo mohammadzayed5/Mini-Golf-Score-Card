@@ -13,6 +13,9 @@ const History = lazy(() => import('./pages/History.jsx'))
 const Courses = lazy(() => import('./pages/Courses.jsx'))
 const PlayerSelect = lazy(() => import('./pages/playerSelect.jsx'))
 const Results = lazy(() => import('./pages/Results.jsx'))
+const JoinGame = lazy(() => import('./pages/JoinGame.jsx'))
+const CourseLeaderboard = lazy(() => import('./pages/CourseLeaderboard.jsx'))
+const DailyGame = lazy(() => import('./pages/DailyGame.jsx'))
 // Content Pages
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy.jsx'))
 const TermsOfService = lazy(() => import('./pages/TermsOfService.jsx'))
@@ -96,6 +99,11 @@ export default function App() {
               If I move this above inside of TabLayout then the bar will be visible on Play too */}
             <Route path="/play/:id" element={<Play />} />
             <Route path="/results/:id" element={<Results />} />
+            <Route path="/join" element={<JoinGame />} />
+            <Route path="/join/:code" element={<JoinGame />} />
+            {/* Splat, not /course/:placeId/leaderboard: the encoded place id has a %2F the router may decode */}
+            <Route path="/course/*" element={<CourseLeaderboard />} />
+            <Route path="/daily" element={<DailyGame />} />
           </Routes>
         </Suspense>
     </AdMobProvider>

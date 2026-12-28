@@ -278,6 +278,46 @@ def init_db():
                                   WHERE s.game_id = games.id AND s.score IS NULL)
             """)
 
+        # Migration: live shared scorecards, course places and the course
+        # leaderboard opt-in. Plain ADD COLUMN works the same on SQLite and Turso.
+        #   share_code          6-character join code, NULL until the host shares
+        #   place_id/place_name the real course (e.g. "osm:node/123456")
+        #   leaderboard_opt_in  1 only after the host ticks "Post scores to the
+        #                       course leaderboard"; player names are free text,
+        #                       so nothing is published without it
+        new_game_columns = [
+            ("share_code", "TEXT"),
+            ("place_id", "TEXT"),
+            ("place_name", "TEXT"),
+            ("leaderboard_opt_in", "INTEGER NOT NULL DEFAULT 0"),
+        ]
+        for column, column_type in new_game_columns:
+            if column not in game_columns:
+                cursor.execute(f"ALTER TABLE games ADD COLUMN {column} {column_type}")
+
+        # One star rating per signed-in user per place, or per device for
+        # guests. Exactly one of user_id / device_id is set on each row.
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS place_ratings (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                place_id TEXT NOT NULL,
+                place_name TEXT,
+                user_id INTEGER DEFAULT NULL,
+                device_id TEXT DEFAULT NULL,
+                stars INTEGER NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users (id)
+            )
+        """)
+
+        # Unique indexes allow many NULLs in SQLite/libSQL, which is what we
+        # want: guest rows have a NULL user_id, user rows a NULL device_id.
+        cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_games_share_code ON games(share_code)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_games_place_id ON games(place_id)")
+        cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_place_ratings_user ON place_ratings(place_id, user_id)")
+        cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_place_ratings_device ON place_ratings(place_id, device_id)")
+
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_games_user_id ON games(user_id)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_game_players_game_id ON game_players(game_id)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_scores_game_id ON scores(game_id)")

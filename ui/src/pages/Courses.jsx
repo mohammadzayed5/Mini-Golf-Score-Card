@@ -1,11 +1,14 @@
 //Use state will let the component remember values across render (courses list, loading, error)
 //useEffect will run side effects list fetching from API when dependenicies change
 // apiFetch is a helper function that prefixes /api/... to correct backend URL
-import {useEffect, useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {lazy, Suspense, useEffect, useState} from "react";
+import {useNavigate, useSearchParams} from "react-router-dom";
 import {guestApiFetch} from "../lib/guestApi";
 import { cleanName } from "../lib/gameEdit";
 import HolesPicker from "../components/HolesPicker";
+//Leaflet is ~130 kB: only load the map code when "Near me" is opened
+const NearbyCourses = lazy(() => import("../components/NearbyCourses"));
+import "../components/NearbyCourses.css";
 
 export default function Courses() {
 
@@ -23,6 +26,12 @@ export default function Courses() {
     //Inline "add a course" form (replaces two system prompts)
     const [newName, setNewName] = useState("");
     const [newHoles, setNewHoles] = useState(18);
+    //"saved" = your own courses, "near" = real courses on a map (OpenStreetMap)
+    //?tab=near opens the map directly (the website links to it)
+    const [params] = useSearchParams();
+    const [tab, setTab] = useState(() =>
+        params.get("tab") === "near" ? "near" : sessionStorage.getItem("courses_tab") || "saved");
+    const pickTab = (t) => { setTab(t); sessionStorage.setItem("courses_tab", t); };
 
     //Helper Function to make initials from a name
     const initials = (name) =>
@@ -119,6 +128,21 @@ export default function Courses() {
             return (
                 <main className="page players">
                   <h1 className="title">Courses</h1>
+
+                  <div className="mg-tabs" role="tablist" aria-label="Course list">
+                    <button type="button" role="tab" aria-selected={tab === "saved"}
+                      className={tab === "saved" ? "on" : ""} onClick={() => pickTab("saved")}>
+                      My courses
+                    </button>
+                    <button type="button" role="tab" aria-selected={tab === "near"}
+                      className={tab === "near" ? "on" : ""} onClick={() => pickTab("near")}>
+                      Near me
+                    </button>
+                  </div>
+
+                  {tab === "near" ? (
+                    <Suspense fallback={<p className="hint">Loading map…</p>}><NearbyCourses /></Suspense>
+                  ) : (<>
                   {loading && <p>Loading…</p>}
                   {!loading && courses.length === 0 && (
                     <p className="hint">No courses saved yet. Add one below, or skip this step.</p>
@@ -180,6 +204,7 @@ export default function Courses() {
                   </form>
 
                   {err && <p className="error" role="alert">{err}</p>}
+                  </>)}
 
                   {/* A course is optional: go straight to players and pick holes there */}
                   <button className="skip-course" onClick={() => navigate('/playerSelect')}>

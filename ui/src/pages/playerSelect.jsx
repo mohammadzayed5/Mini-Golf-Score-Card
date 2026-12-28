@@ -162,6 +162,11 @@ export default function PlayerSelect() {
                  name: selectedCourse ? `${selectedCourse.name} Round`: 'New Round',
                  holes,
                  players: names,
+                 //Picked from the "Near me" map: link the round to that real course
+                 ...(selectedCourse?.place_id ? {
+                   place_id: selectedCourse.place_id,
+                   place_name: selectedCourse.place_name || selectedCourse.name,
+                 } : {}),
               }),
           });
           //If the API returns a non-2xx status (ex: 500), throw an error

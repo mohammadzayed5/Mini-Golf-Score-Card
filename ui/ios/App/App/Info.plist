@@ -63,6 +63,11 @@
   <key>NSUserTrackingUsageDescription</key>
   <string>Allow tracking so the ads in Mini Golf Score Tracker are more relevant to you. Your scores and player names are never shared.</string>
 
+  <!-- Courses > Near me asks for location (while in use only) to show nearby
+       mini golf courses on the map. Location is not stored or sent to our API. -->
+  <key>NSLocationWhenInUseUsageDescription</key>
+  <string>Find mini golf courses near you.</string>
+
   <!-- SKAdNetwork identifiers for ad attribution (required by Apple) -->
   <key>SKAdNetworkItems</key>
   <array>

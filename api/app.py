@@ -14,6 +14,7 @@ from games import bp as games_bp
 from players import bp as players_bp
 from courses import bp as courses_bp
 from auth import bp as auth_bp
+from places import bp as places_bp
 from database import init_db
 from rate_limits import limiter, init_limits
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -75,6 +76,7 @@ def create_app() -> Flask:
     app.register_blueprint(players_bp, url_prefix="/api")
     app.register_blueprint(courses_bp, url_prefix="/api")
     app.register_blueprint(auth_bp, url_prefix="/api")
+    app.register_blueprint(places_bp, url_prefix="/api")
 
     # Health check for uptime pings. Touches the DB with a trivial query so an
     # external pinger keeps Render's instance warm AND Turso's DB active.

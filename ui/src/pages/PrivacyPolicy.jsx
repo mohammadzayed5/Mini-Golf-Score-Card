@@ -35,7 +35,8 @@ export default function PrivacyPolicy() {
                         <li>You can use the whole app without making an account.</li>
                         <li>Ads run on the iPhone app and on the guide articles on our website.</li>
                         <li>Analytics are not connected to your username or your scores.</li>
-                        <li>Everything is stored on servers in the United States.</li>
+                        <li>What you save with us is stored on servers in the United States.</li>
+                        <li>Location is optional and only used to find courses near you.</li>
                     </ul>
                 </section>
 

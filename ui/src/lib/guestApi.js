@@ -106,6 +106,11 @@ async function guestFetch(url, options) {
                 scores: scores,
                 id: null
             };
+            // A round started from the "Near me" map keeps its OSM course.
+            if (requestData.place_id) {
+                gameData.place_id = String(requestData.place_id);
+                gameData.place_name = requestData.place_name || requestData.name || null;
+            }
 
             // Guest storage holds exactly one game: the current one. Every
             // guest game has id null and is looked up by that id, so keeping
@@ -162,7 +167,11 @@ async function guestFetch(url, options) {
             if (!game.scores[requestData.player]) {
                 game.scores[requestData.player] = new Array(game.holes || 18).fill(null);
             }
-            game.scores[requestData.player][requestData.hole - 1] = requestData.score;
+            // 0 is a real score and must be kept; anything that isn't a
+            // number (null, undefined, "") clears the hole instead.
+            const value = requestData.score;
+            game.scores[requestData.player][requestData.hole - 1] =
+                typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.round(value)) : null;
             games[gameIndex] = game;
             await setGuestData('games', games);
         }

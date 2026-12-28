@@ -1,0 +1,636 @@
+/*
+ * Everything inside the phone is sized in em, and the phone's font-size follows
+ * its width, so a phone scales as one piece. Set --phone-w on the phone.
+ */
+.phone {
+  --phone-w: 250px;
+  width: var(--phone-w);
+  aspect-ratio: 9 / 19.2;
+  font-size: calc(var(--phone-w) / 25);
+  padding: 0.55em;
+  border-radius: 3.3em;
+  background: linear-gradient(145deg, #2c3431, #0b0f0e 40%, #1d2421);
+  box-shadow:
+    0 0 0 0.12em #3d4844 inset,
+    0 2.4em 4em -1em rgba(0, 0, 0, 0.55),
+    0 0.6em 1.2em rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
+}
+
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 2.8em;
+  overflow: hidden;
+  background: #0f201b;
+  color: #f2fbf7;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.statusBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1em 1.6em 0.4em;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+
+.island {
+  width: 6.5em;
+  height: 1.9em;
+  border-radius: 1em;
+  background: #000;
+}
+
+.statusIcons {
+  display: flex;
+  gap: 0.25em;
+  align-items: flex-end;
+}
+
+.statusIcons i {
+  display: block;
+  width: 0.35em;
+  background: currentColor;
+  border-radius: 0.1em;
+}
+
+.statusIcons i:nth-child(1) { height: 0.5em; }
+.statusIcons i:nth-child(2) { height: 0.75em; }
+.statusIcons i:nth-child(3) { height: 1em; }
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  padding: 0.6em 1em 1.2em;
+  min-height: 0;
+}
+
+.appBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3em 0.2em;
+}
+
+.appBarTitle {
+  font-weight: 800;
+  font-size: 1.15em;
+}
+
+.liveDot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 0.75em;
+  font-weight: 800;
+  color: #5eead4;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.liveDot::before {
+  content: "";
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: #2dd4bf;
+  box-shadow: 0 0 0 0.25em rgba(45, 212, 191, 0.25);
+}
+
+/* Scorecard */
+.codeBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  padding: 0.8em;
+  border-radius: 1em;
+  background: linear-gradient(135deg, #ffd56b, #ff9a5a);
+  color: #3a1208;
+}
+
+.codeLabel {
+  font-size: 0.7em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.code {
+  display: flex;
+  gap: 0.3em;
+}
+
+.code b {
+  flex: 1;
+  text-align: center;
+  padding: 0.25em 0;
+  border-radius: 0.4em;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 1.1em;
+  font-weight: 900;
+}
+
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  padding: 0.6em;
+  border-radius: 1em;
+  background: #17302a;
+}
+
+.gridRow {
+  display: grid;
+  grid-template-columns: 3.6em repeat(5, 1fr) 1.9em;
+  align-items: center;
+  gap: 0.2em;
+  font-size: 0.85em;
+  text-align: center;
+  padding: 0.3em 0;
+}
+
+.gridHead {
+  font-size: 0.7em;
+  font-weight: 700;
+  color: rgba(242, 251, 247, 0.55);
+}
+
+.gridName {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-weight: 700;
+  text-align: left;
+}
+
+.gridName i {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ace {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  background: #f59e0b;
+  color: #2a1404;
+  font-weight: 900;
+}
+
+.gridTotal {
+  font-weight: 900;
+  color: #5eead4;
+}
+
+.leaderCard {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.7em 0.9em;
+  border-radius: 1em;
+  background: rgba(255, 213, 107, 0.14);
+  border: 0.08em solid rgba(255, 213, 107, 0.35);
+  font-size: 0.85em;
+}
+
+.leaderTrophy {
+  font-size: 1.4em;
+}
+
+.players {
+  display: flex;
+  align-items: center;
+  padding: 0 0.3em;
+}
+
+.players span {
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  margin-right: -0.45em;
+  border-radius: 50%;
+  border: 0.15em solid #0f201b;
+  color: #10201b;
+  font-weight: 900;
+  font-size: 0.8em;
+}
+
+.players small {
+  margin-left: 1em;
+  font-size: 0.72em;
+  color: rgba(242, 251, 247, 0.65);
+}
+
+.holeCard {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8em 1em;
+  border-radius: 1em;
+  background: #17302a;
+}
+
+.holeCardTitle {
+  font-weight: 800;
+  font-size: 0.9em;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.stepper span {
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: #14b8a6;
+  color: #042f2e;
+  font-weight: 900;
+}
+
+.stepper b {
+  font-size: 1.3em;
+  min-width: 1em;
+  text-align: center;
+}
+
+/* Daily game */
+.dailyBody {
+  background: linear-gradient(180deg, #0f201b, #12302a);
+}
+
+.course {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 1.2em;
+  background: #7a1f2b;
+  padding: 0.6em;
+}
+
+.fairway {
+  position: absolute;
+  inset: 0.6em;
+  border-radius: 0.9em;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 0.6em, transparent 0.6em 1.2em),
+    linear-gradient(180deg, #2dd4bf, #0f9488);
+}
+
+.bumper {
+  position: absolute;
+  left: 30%;
+  top: 42%;
+  width: 3.2em;
+  height: 0.8em;
+  border-radius: 0.4em;
+  background: #fff7ed;
+  transform: rotate(-20deg);
+}
+
+.cup {
+  position: absolute;
+  right: 16%;
+  top: 14%;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #052e29;
+  box-shadow: 0 0 0 0.25em rgba(255, 255, 255, 0.35);
+}
+
+.flagPole {
+  position: absolute;
+  right: calc(16% + 0.7em);
+  top: calc(14% - 2.4em);
+  width: 0.15em;
+  height: 3.2em;
+  background: #fff7ed;
+}
+
+.flag {
+  position: absolute;
+  right: calc(16% - 0.9em);
+  top: calc(14% - 2.4em);
+  width: 1.6em;
+  height: 1.1em;
+  background: #e63946;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: scaleX(-1);
+}
+
+.aimLine {
+  position: absolute;
+  left: 62%;
+  bottom: 14%;
+  width: 0.2em;
+  height: 7em;
+  background: repeating-linear-gradient(180deg, #fff 0 0.4em, transparent 0.4em 0.9em);
+  transform-origin: bottom center;
+  transform: rotate(14deg);
+  opacity: 0.85;
+}
+
+.ball {
+  position: absolute;
+  left: calc(62% - 0.55em);
+  bottom: calc(14% - 0.55em);
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #dfe6ee);
+  box-shadow: 0 0.2em 0.3em rgba(0, 0, 0, 0.35);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5em;
+  margin: 0;
+}
+
+.stats div {
+  padding: 0.6em 0.3em;
+  border-radius: 0.8em;
+  background: #17302a;
+  text-align: center;
+}
+
+.stats dt {
+  font-size: 0.65em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(242, 251, 247, 0.6);
+  font-weight: 700;
+}
+
+.stats dd {
+  margin: 0.15em 0 0;
+  font-weight: 900;
+  font-size: 1.15em;
+}
+
+.shareRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7em 1em;
+  border-radius: 1em;
+  background: linear-gradient(135deg, #ffd56b, #ff9a5a);
+  color: #3a1208;
+  font-size: 0.9em;
+}
+
+/* Map */
+.mapBody {
+  padding: 0;
+  gap: 0;
+  position: relative;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  background: #dfeee6;
+  overflow: hidden;
+}
+
+.road {
+  position: absolute;
+  left: -10%;
+  top: 46%;
+  width: 120%;
+  height: 1.1em;
+  background: #fff;
+  transform: rotate(-14deg);
+  box-shadow: 0 0 0 0.15em #cfe0d6;
+}
+
+.roadB {
+  top: 10%;
+  left: 40%;
+  width: 1.1em;
+  height: 120%;
+  transform: rotate(12deg);
+}
+
+.park {
+  position: absolute;
+  left: 8%;
+  top: 56%;
+  width: 40%;
+  height: 22%;
+  border-radius: 1.2em;
+  background: #a7e3c4;
+}
+
+.water {
+  position: absolute;
+  right: -6%;
+  top: 4%;
+  width: 38%;
+  height: 26%;
+  border-radius: 50% 40% 45% 55%;
+  background: #a5d8f3;
+}
+
+.pin {
+  position: absolute;
+  width: 1.6em;
+  height: 1.6em;
+  margin: -1.6em 0 0 -0.8em;
+  border-radius: 50% 50% 50% 0;
+  background: #e63946;
+  transform: rotate(-45deg);
+  box-shadow: 0 0.2em 0.4em rgba(0, 0, 0, 0.25);
+}
+
+.pin::after {
+  content: "";
+  position: absolute;
+  inset: 0.45em;
+  border-radius: 50%;
+  background: #fff7ed;
+}
+
+.pinActive {
+  background: #f59e0b;
+  width: 2.2em;
+  height: 2.2em;
+  margin: -2.2em 0 0 -1.1em;
+}
+
+.pinActive::after {
+  inset: 0.6em;
+}
+
+.youDot {
+  position: absolute;
+  width: 1em;
+  height: 1em;
+  margin: -0.5em 0 0 -0.5em;
+  border-radius: 50%;
+  background: #2563eb;
+  box-shadow: 0 0 0 0.25em #fff, 0 0 0 0.9em rgba(37, 99, 235, 0.2);
+}
+
+.courseSheet {
+  position: absolute;
+  left: 0.6em;
+  right: 0.6em;
+  bottom: 0.6em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  padding: 0.6em 1em 1em;
+  border-radius: 1.4em;
+  background: #fffdf8;
+  color: #1a3a2e;
+  box-shadow: 0 -0.4em 1.4em rgba(0, 0, 0, 0.18);
+}
+
+.sheetGrabber {
+  align-self: center;
+  width: 3em;
+  height: 0.3em;
+  border-radius: 0.2em;
+  background: #d5ddd8;
+  margin-bottom: 0.3em;
+}
+
+.sheetTitle {
+  font-weight: 900;
+  font-size: 1.15em;
+}
+
+.sheetMeta {
+  font-size: 0.8em;
+  color: #46625a;
+}
+
+.stars {
+  color: #f59e0b;
+  letter-spacing: 0.05em;
+}
+
+.sheetOpen {
+  font-size: 0.8em;
+  font-weight: 800;
+  color: #0f766e;
+}
+
+.sheetButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em;
+  margin-top: 0.4em;
+  font-size: 0.85em;
+  text-align: center;
+}
+
+.sheetButtons b,
+.sheetButtons span {
+  padding: 0.6em 0;
+  border-radius: 0.8em;
+}
+
+.sheetButtons b {
+  background: #14b8a6;
+  color: #042f2e;
+}
+
+.sheetButtons span {
+  background: #e7f3ee;
+  font-weight: 800;
+}
+
+/* Leaderboard */
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.25em;
+  border-radius: 0.9em;
+  background: #17302a;
+  font-size: 0.85em;
+  text-align: center;
+}
+
+.segmented b,
+.segmented span {
+  padding: 0.5em 0;
+  border-radius: 0.7em;
+}
+
+.segmented b {
+  background: #14b8a6;
+  color: #042f2e;
+}
+
+.segmented span {
+  color: rgba(242, 251, 247, 0.7);
+  font-weight: 700;
+}
+
+.board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+}
+
+.board li {
+  display: grid;
+  grid-template-columns: 2em 1fr auto 2.4em;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.75em 0.8em;
+  border-radius: 0.9em;
+  background: #17302a;
+  font-size: 0.9em;
+}
+
+.board .boardTop {
+  background: linear-gradient(135deg, #ffd56b, #ff9a5a);
+  color: #3a1208;
+}
+
+.boardRank {
+  font-weight: 900;
+  text-align: center;
+}
+
+.boardName {
+  font-weight: 800;
+}
+
+.boardRounds {
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+
+.boardScore {
+  font-weight: 900;
+  text-align: right;
+}
+

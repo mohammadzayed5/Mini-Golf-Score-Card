@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd56b"/><stop offset=".65" stop-color="#ff9a5a"/><stop offset="1" stop-color="#ff7a59"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff4c2" stop-opacity=".95"/><stop offset="1" stop-color="#fff4c2" stop-opacity="0"/></radialGradient>
+<linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0f9488"/></linearGradient>
+<linearGradient id="tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f25c54"/><stop offset=".55" stop-color="#e63946"/><stop offset=".56" stop-color="#c22a37"/><stop offset="1" stop-color="#a8202d"/></linearGradient>
+<g id="sail">
+  <rect x="-10" y="-330" width="20" height="300" rx="10" fill="#fff7ed"/>
+  <rect x="10" y="-318" width="80" height="250" rx="12" fill="#fff7ed"/>
+  <rect x="10" y="-318" width="80" height="250" rx="12" fill="none" stroke="#7a1f2b" stroke-width="10"/>
+</g>
+</defs>
+<rect width="1024" height="1024" fill="url(#sky)"/>
+<circle cx="512" cy="470" r="380" fill="url(#sun)"/>
+<!-- back hill -->
+<path d="M0 760 Q 260 680 520 740 T 1024 720 V1024 H0Z" fill="#5cc9a7"/>
+<!-- tower -->
+<path d="M392 820 L448 470 L576 470 L632 820 Z" fill="url(#tower)"/>
+<rect x="436" y="560" width="152" height="16" rx="8" fill="#fff7ed" opacity=".9"/>
+<rect x="420" y="660" width="184" height="16" rx="8" fill="#fff7ed" opacity=".9"/>
+<!-- window -->
+<rect x="492" y="590" width="40" height="50" rx="20" fill="#5a1620"/>
+<!-- roof -->
+<path d="M424 482 Q 512 330 600 482 Z" fill="#7a1f2b"/>
+<rect x="420" y="468" width="184" height="26" rx="13" fill="#5a1620"/>
+<!-- sails -->
+<g transform="translate(512 432) rotate(18)">
+  <use href="#sail"/><use href="#sail" transform="rotate(90)"/><use href="#sail" transform="rotate(180)"/><use href="#sail" transform="rotate(270)"/>
+</g>
+<circle cx="512" cy="432" r="34" fill="#5a1620"/><circle cx="512" cy="432" r="13" fill="#ffd56b"/>
+<!-- front green -->
+<path d="M0 820 Q 512 770 1024 820 V1024 H0Z" fill="url(#grass)"/>
+<path d="M0 880 Q 512 835 1024 880" stroke="#5eead4" stroke-width="10" fill="none" opacity=".5"/>
+<!-- door / tunnel -->
+<path d="M470 830 V768 a42 42 0 0 1 84 0 V830 Z" fill="#3a0d14"/>
+<!-- putt path and ball -->
+<path d="M290 905 Q 400 880 470 850" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 34" opacity=".9"/>
+<ellipse cx="262" cy="936" rx="46" ry="12" fill="#064e47" opacity=".35"/>
+<circle cx="262" cy="900" r="40" fill="#fff"/>
+<g fill="#d6dde6"><circle cx="248" cy="888" r="6"/><circle cx="270" cy="884" r="6"/><circle cx="280" cy="902" r="6"/><circle cx="258" cy="908" r="6"/><circle cx="242" cy="904" r="6"/></g>
+</svg>

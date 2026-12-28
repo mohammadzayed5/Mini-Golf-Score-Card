@@ -42,8 +42,8 @@ export const metadata: Metadata = {
       {
         url: "/og-preview.png",
         width: 1200,
-        height: 720,
-        alt: "Mini Golf Score Tracker app screenshot",
+        height: 630,
+        alt: "Mini Golf Score Tracker: a windmill on a putting green at sunset",
       },
     ],
     type: "website",
@@ -88,6 +88,7 @@ export default function RootLayout({
         <meta name="apple-itunes-app" content={`app-id=${APP_ID}`} />
 
         <link rel="icon" href="/favicon.png" type="image/png" sizes="48x48" />
+        <link rel="icon" href="/windmill-logo.svg" type="image/svg+xml" />
 
         <ThemeStyle />
         <MaterialSymbolsLink />
@@ -102,11 +103,12 @@ posthog.init('phc_vT9jNWLVXpgdteCtgZmdqnyNSQMUSPdePzwsnYFMS3Rc',{api_host:'https
           {!IS_WAITLIST_ENABLED && (
             <>
               <Navbar
-                icon={<AppIcon src="/app_view/app_icon.png" />}
+                icon={<AppIcon src="/windmill-logo.svg" mask />}
                 appName="Mini Golf Score Tracker"
                 links={[
-                  { label: "Features", href: "#features" },
-                  { label: "Guides", href: "#guides" },
+                  { label: "Features", href: "/#features" },
+                  { label: "Daily game", href: "/web/daily" },
+                  { label: "Guides", href: "/#guides" },
                   { label: "Contact", href: "/contact" },
                 ]}
                 action={<DownloadActionButton />}
@@ -121,7 +123,7 @@ posthog.init('phc_vT9jNWLVXpgdteCtgZmdqnyNSQMUSPdePzwsnYFMS3Rc',{api_host:'https
               <CompactFooter
                 appIcon={
                   <AppIcon
-                    src="/app_view/app_icon.png"
+                    src="/windmill-logo.svg"
                     filter="grayscale"
                   />
                 }

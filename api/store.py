@@ -8,9 +8,11 @@ import sqlite3
 # the network against Turso on boot, which blows past gunicorn's worker
 # timeout on cold starts. app.create_app() calls it once during startup.
 
-def create_game(name: str, holes: int, players=None, user_id=None) -> dict:
+def create_game(name: str, holes: int, players=None, user_id=None,
+                place_id=None, place_name=None) -> dict:
     """Create and return a new game record.
     players: list[str] of player names
+    place_id/place_name: the real course it was played at, if any
     """
     players = [p.strip() for p in (players or []) if str(p).strip()]
     holes = int(holes)
@@ -20,8 +22,8 @@ def create_game(name: str, holes: int, players=None, user_id=None) -> dict:
 
         # Create game
         cursor.execute(
-            "INSERT INTO games (user_id, name, holes) VALUES (?, ?, ?)",
-            (user_id, name, holes)
+            "INSERT INTO games (user_id, name, holes, place_id, place_name) VALUES (?, ?, ?, ?, ?)",
+            (user_id, name, holes, place_id, place_name)
         )
         game_id = cursor.lastrowid
 
@@ -636,6 +638,9 @@ def delete_user(user_id: int) -> bool:
             # Delete all user's courses
             cursor.execute("DELETE FROM courses WHERE user_id = ?", (user_id,))
 
+            # Delete the user's course ratings
+            cursor.execute("DELETE FROM place_ratings WHERE user_id = ?", (user_id,))
+
             # Finally, delete the user account
             cursor.execute("DELETE FROM users WHERE id = ?", (user_id,))
 
@@ -646,3 +651,221 @@ def delete_user(user_id: int) -> bool:
     except Exception as e:
         print(f"Error deleting user {user_id}: {e}")
         return False
+
+# --- Live shared scorecards --------------------------------------------------
+
+# No 0/O, 1/I/L: a code is read aloud and typed on a phone.
+SHARE_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+SHARE_CODE_LENGTH = 6
+
+
+def normalize_share_code(code) -> str | None:
+    """Upper-case and strip a typed code. None if it can't be a valid code."""
+    clean = "".join(str(code or "").split()).upper()
+    if len(clean) != SHARE_CODE_LENGTH or any(c not in SHARE_CODE_ALPHABET for c in clean):
+        return None
+    return clean
+
+
+def _is_constraint_error(e: Exception) -> bool:
+    return isinstance(e, sqlite3.IntegrityError) or "constraint" in str(e).lower()
+
+
+def ensure_share_code(game_id: int, user_id) -> str | None:
+    """Return the game's join code, creating one the first time. Owner only.
+    Returns None if the game doesn't exist or isn't this user's."""
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT share_code FROM games WHERE id = ? AND user_id = ?", (game_id, user_id))
+        row = cursor.fetchone()
+        if row is None:
+            return None
+        if row[0]:
+            return row[0]
+
+        for _ in range(8):
+            code = "".join(secrets.choice(SHARE_CODE_ALPHABET) for _ in range(SHARE_CODE_LENGTH))
+            try:
+                cursor.execute(
+                    "UPDATE games SET share_code = ? WHERE id = ? AND user_id = ? AND share_code IS NULL",
+                    (code, game_id, user_id)
+                )
+                conn.commit()
+            except Exception as e:
+                if _is_constraint_error(e):
+                    conn.rollback()
+                    continue  # code already taken by another game; pick another
+                raise
+            # Re-read: a second tap racing this one may have set it first.
+            cursor.execute("SELECT share_code FROM games WHERE id = ?", (game_id,))
+            row = cursor.fetchone()
+            return row[0] if row else None
+    raise RuntimeError("Could not generate a unique share code")
+
+
+def clear_share_code(game_id: int, user_id) -> bool:
+    """Stop sharing: the old code stops working. Owner only."""
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE games SET share_code = NULL WHERE id = ? AND user_id = ?",
+            (game_id, user_id)
+        )
+        changed = cursor.rowcount > 0
+        conn.commit()
+        return changed
+
+
+def get_game_id_by_share_code(code: str) -> int | None:
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM games WHERE share_code = ?", (code,))
+        row = cursor.fetchone()
+        return row[0] if row else None
+
+
+def finished_within(game: dict, hours: int) -> bool:
+    """True if the game's finished_at is less than `hours` old."""
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT 1 FROM games WHERE id = ? AND finished_at IS NOT NULL "
+            "AND finished_at >= datetime('now', ?)",
+            (game["id"], f"-{int(hours)} hours")
+        )
+        return cursor.fetchone() is not None
+
+
+# --- Course places: leaderboard opt-in, ratings, leaderboard -----------------
+
+def set_leaderboard_opt_in(game_id: int, user_id, opt_in: bool) -> dict | None:
+    """Owner only. Returns the updated game, or None if not found/not owned."""
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE games SET leaderboard_opt_in = ? WHERE id = ? AND user_id = ?",
+            (1 if opt_in else 0, game_id, user_id)
+        )
+        changed = cursor.rowcount > 0
+        conn.commit()
+    if not changed:
+        return None
+    return get_game(game_id, user_id)
+
+
+def upsert_place_rating(place_id: str, stars: int, place_name=None, user_id=None, device_id=None) -> None:
+    """One rating per (place, user) or (place, device). Re-rating updates it."""
+    if user_id is not None:
+        where, key = "place_id = ? AND user_id = ?", (place_id, user_id)
+        device_id = None
+    elif device_id:
+        where, key = "place_id = ? AND device_id = ? AND user_id IS NULL", (place_id, device_id)
+    else:
+        raise ValueError("user_id or device_id is required")
+
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            f"UPDATE place_ratings SET stars = ?, place_name = COALESCE(?, place_name), "
+            f"updated_at = CURRENT_TIMESTAMP WHERE {where}",
+            (stars, place_name, *key)
+        )
+        if cursor.rowcount <= 0:
+            try:
+                cursor.execute(
+                    "INSERT INTO place_ratings (place_id, place_name, user_id, device_id, stars) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (place_id, place_name, user_id, device_id, stars)
+                )
+            except Exception as e:
+                if not _is_constraint_error(e):
+                    raise
+                # Lost a race with a second tap: that row exists now, update it.
+                conn.rollback()
+                cursor.execute(
+                    f"UPDATE place_ratings SET stars = ?, updated_at = CURRENT_TIMESTAMP WHERE {where}",
+                    (stars, *key)
+                )
+        conn.commit()
+
+
+def place_summary(place_id: str, user_id=None, device_id=None) -> dict:
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT AVG(stars), COUNT(*) FROM place_ratings WHERE place_id = ?",
+            (place_id,)
+        )
+        avg, count = cursor.fetchone()
+        my_rating = None
+        if user_id is not None:
+            cursor.execute(
+                "SELECT stars FROM place_ratings WHERE place_id = ? AND user_id = ?",
+                (place_id, user_id)
+            )
+            row = cursor.fetchone()
+            my_rating = row[0] if row else None
+        elif device_id:
+            cursor.execute(
+                "SELECT stars FROM place_ratings WHERE place_id = ? AND device_id = ? AND user_id IS NULL",
+                (place_id, device_id)
+            )
+            row = cursor.fetchone()
+            my_rating = row[0] if row else None
+    return {
+        "place_id": place_id,
+        "rating_avg": round(float(avg), 2) if avg is not None else None,
+        "rating_count": int(count or 0),
+        "my_rating": my_rating,
+    }
+
+
+def place_leaderboard_rows(place_id: str, period: str) -> list[dict]:
+    """Every complete player round at this place from finished, opted-in games.
+
+    A row is one player's round where every hole has a score. Returns
+    [{player_name, total, holes, played_at}] unsorted; the route groups by
+    hole count and ranks.
+    """
+    sql = (
+        "SELECT g.holes, g.finished_at, s.player_name, SUM(s.score), COUNT(s.score) "
+        "FROM games g "
+        "JOIN game_players gp ON gp.game_id = g.id "
+        "JOIN scores s ON s.game_id = g.id AND s.player_name = gp.player_name "
+        "WHERE g.place_id = ? AND g.leaderboard_opt_in = 1 AND g.finished_at IS NOT NULL "
+        "AND s.hole_number < g.holes "
+    )
+    params = [place_id]
+    if period == "week":
+        sql += "AND g.finished_at >= datetime('now', '-7 days') "
+    sql += "GROUP BY g.id, s.player_name HAVING COUNT(s.score) = g.holes"
+
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute(sql, params)
+        rows = cursor.fetchall()
+    return [
+        {"player_name": name, "total": int(total), "holes": int(holes), "played_at": finished_at}
+        for holes, finished_at, name, total, _scored in rows
+    ]
+
+
+def place_display_name(place_id: str) -> str | None:
+    """Best-known name for a place: latest game there, else latest rating."""
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT place_name FROM games WHERE place_id = ? AND place_name IS NOT NULL "
+            "ORDER BY id DESC LIMIT 1",
+            (place_id,)
+        )
+        row = cursor.fetchone()
+        if row and row[0]:
+            return row[0]
+        cursor.execute(
+            "SELECT place_name FROM place_ratings WHERE place_id = ? AND place_name IS NOT NULL "
+            "ORDER BY updated_at DESC LIMIT 1",
+            (place_id,)
+        )
+        row = cursor.fetchone()
+        return row[0] if row else None

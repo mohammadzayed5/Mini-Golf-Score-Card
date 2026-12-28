@@ -5,6 +5,8 @@ import { getGuestWins, setGuestWins, getProcessedGames, setProcessedGames } from
 import { getSessionItem, removeSessionItem } from '../lib/capacitorStorage';
 import confetti from 'canvas-confetti';
 import { getActiveGame, clearActiveGame } from '../lib/activeGame';
+import { rankPlayers, winnersOf } from '../lib/scoring';
+import CoursePanel from '../components/CoursePanel';
 
 
 export default function Results() {
@@ -12,6 +14,9 @@ export default function Results() {
     const navigate = useNavigate(); //For buttons
     const location = useLocation();
     const isGuestMode = id === 'guest';
+    //A game joined with a code (someone else's): read-only results, no wins
+    //recorded on this phone. Data comes from the Play page / session storage.
+    const isSharedMode = id === 'shared';
     const guestGameData = location.state?.gameData;
 
 
@@ -57,8 +62,13 @@ export default function Results() {
     useEffect(() => {
       getActiveGame()
         .then(active => {
+          if (!active) return;
+          if (id === 'shared') {
+            if (active.code) return clearActiveGame();
+            return;
+          }
           const gameId = id === 'guest' ? 'null' : String(id);
-          if (active && String(active.id) === gameId) return clearActiveGame();
+          if (!active.code && String(active.id) === gameId) return clearActiveGame();
         })
         .catch(() => {});
     }, [id]);
@@ -66,7 +76,19 @@ export default function Results() {
     useEffect(() => {
         let stop = false;
 
-        if (isGuestMode) {
+        if (isSharedMode) {
+          (async () => {
+            let gameData = location.state?.gameData;
+            if (!gameData || !gameData.players) gameData = await getSessionItem('sharedResultsData');
+            if (stop) return;
+            if (!gameData || !gameData.players) {
+              setError('These results are no longer on this phone.');
+              return;
+            }
+            setGame(gameData);
+            triggerConfetti();
+          })();
+        } else if (isGuestMode) {
           (async () => {
             // Try to get game data from navigation state, falling back to
             // cross-platform session storage (survives iOS WebView restarts).
@@ -85,18 +107,8 @@ export default function Results() {
             setGame(gameData);
             triggerConfetti();
 
-            // Handle guest wins
-            const totals = (gameData.players || [])
-              .map(p => {
-                const playerScores = gameData.scores?.[p] ?? [];
-                const total = playerScores.reduce((s, v) => s + (typeof v === 'number' ? v : 0), 0);
-                return { player: p, total };
-              })
-              .sort((a, b) => a.total - b.total);
-
-            const winners = totals.length > 0
-              ? totals.filter(t => t.total === totals[0].total).map(t => t.player)
-              : [];
+            // Handle guest wins (0 is a real score; nobody scored = no winner)
+            const winners = winnersOf(rankPlayers(gameData));
 
             // Update persistent wins for each winner (with double-counting prevention)
             const processedGames = await getProcessedGames();
@@ -167,21 +179,10 @@ export default function Results() {
     
       // --- Compute totals and rankings from the loaded game ---
     
-      const totals = (game.players || [])                    // Start with the players array (fallback to [])
-        .map(p => {                                          // Turn each player name into { player, total }
-          const total = (game.scores?.[p] ?? [])             // Find that player's score array (or [])
-            .reduce(                                         // Sum only numeric values
-              (s, v) => s + (typeof v === 'number' ? v : 0),
-              0
-            );
-          return { player: p, total };                       // Return the pair for ranking
-        })
-        .sort((a, b) => a.total - b.total);                  // Ascending (mini golf: lower is better)
-    
-      const best = totals.length ? totals[0].total : 0;      // Best score is the first after sorting
-      const winners = totals                                 // Handle ties by including all players with best total
-        .filter(t => t.total === best)
-        .map(t => t.player);
+      // Ranked lowest first (mini golf). Scores of 0 count; empty holes don't,
+      // and a player with nothing scored can't win (see lib/scoring.js).
+      const totals = rankPlayers(game);
+      const winners = winnersOf(totals);
         
       const winnerName = winners[0] ?? null;
       const winnerScores = winnerName ?  (game.scores?.[winnerName] ?? []) : [];
@@ -208,9 +209,9 @@ const winnerAces = winners.map((p) => ({ player: p, aces: holeInOnes(p) }));
       };
       // Share results via Web Share API (mobile) or clipboard (desktop fallback)
       const shareResults = async () => {
-        const lines = totals.map((t, i) => `${i + 1}. ${t.player} — ${t.total}`); // "1. Name — 54"
+        const lines = totals.map((t, i) => `${i + 1}. ${t.player} — ${t.holesScored ? t.total : '–'}`); // "1. Name — 54"
         const title = `Mini Golf Results — ${game.name}`;     // Title for share sheet
-        const text = `Congratulations ${winners.join(' & ')}!\n\nFinal Scores:\n${lines.join('\n')}`; // Message body
+        const text = `${winners.length ? `Congratulations ${winners.join(' & ')}!` : 'Round complete.'}\n\nFinal Scores:\n${lines.join('\n')}`; // Message body
         try {
           if (navigator.share) {                               // If Web Share API supported (most phones)
             await navigator.share({ title, text });            // Open native share sheet
@@ -229,10 +230,16 @@ const winnerAces = winners.map((p) => ({ player: p, aces: holeInOnes(p) }));
         <main className="page results">                       {/* top-level container for styles */}
           <header className="results-header">                 {/* compact header area */}
             <h1 className="congrats">                         {/* large “congratulations” headline */}
-              <span>Congratulations </span>
-              <span className ="name">
-              {winners.length === 1 ? winners[0] : winners.join(' & ')}!
-                </span>
+              {winners.length > 0 ? (
+                <>
+                  <span>Congratulations </span>
+                  <span className ="name">
+                  {winners.length === 1 ? winners[0] : winners.join(' & ')}!
+                    </span>
+                </>
+              ) : (
+                <span>Round complete</span>
+              )}
             </h1>
           </header>
     
@@ -243,11 +250,11 @@ const winnerAces = winners.map((p) => ({ player: p, aces: holeInOnes(p) }));
                 <article
                     key={t.player}
                     className={`score-row ${idx === 0 ? 'first' : ''}`}
-                    aria-label={`${ordinal(idx + 1)} ${t.player} total ${t.total}`}
+                    aria-label={`${ordinal(idx + 1)} ${t.player} total ${t.holesScored ? t.total : 'no scores'}`}
                 >
                     <div className="ord">{ordinal(idx + 1)}</div>
                     <div className="who">{t.player}</div>
-                    <div className="total">{t.total}</div>
+                    <div className="total">{t.holesScored ? t.total : '–'}</div>
                 </article>
                 ))}
             </div>
@@ -274,6 +281,15 @@ const winnerAces = winners.map((p) => ({ player: p, aces: holeInOnes(p) }));
             </div>
             </section>
             
+          {/* Real course: leaderboard opt-in (owner), rating, leaderboard link */}
+          {game.place_id && (
+            <CoursePanel
+              game={game}
+              canPost={!isGuestMode && !isSharedMode && game.id != null}
+              onGameChange={(updated) => setGame(g => ({ ...g, leaderboard_opt_in: updated.leaderboard_opt_in }))}
+            />
+          )}
+
           <div className="results-actions">{/* CTA button stack */}
             <button className="cta primary" onClick={() => navigate('/playerSelect')}>New Game</button>     {/* Start new */}
             <button className="cta" onClick={shareResults}>Share Results</button>  {/* Share */}

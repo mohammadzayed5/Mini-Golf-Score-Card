@@ -5,14 +5,16 @@ import { getItem, setItem, removeItem } from './capacitorStorage';
 
 const KEY = 'activeGame';
 
-// { id, hole } — id is the game id, or null for a guest game.
+// { id, hole, code? } — id is the game id, or null for a guest game.
+// `code` is set when this phone joined someone else's shared game with a
+// join code; that game is reopened through /join/<code>, not /play/<id>.
 export async function getActiveGame() {
   const value = await getItem(KEY);
   return value && 'id' in value ? value : null;
 }
 
-export async function setActiveGame(id, hole) {
-  await setItem(KEY, { id, hole });
+export async function setActiveGame(id, hole, { code } = {}) {
+  await setItem(KEY, code ? { id, hole, code } : { id, hole });
 }
 
 export async function clearActiveGame() {
@@ -20,5 +22,6 @@ export async function clearActiveGame() {
 }
 
 export function playPath(active) {
+  if (active.code) return `/join/${active.code}`;
   return `/play/${active.id ?? 'null'}`;
 }
