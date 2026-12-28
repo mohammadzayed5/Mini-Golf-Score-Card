@@ -9,6 +9,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import HolesPicker from "../components/HolesPicker";
 import AddNameField from "../components/AddNameField";
 import { setActiveGame } from "../lib/activeGame";
+import { trackGameStarted } from '../lib/track';
 
 // Merge API player records with locally-stored guest wins
 const mergePlayersWithGuestWins = (playersData, guestWins) =>
@@ -177,6 +178,12 @@ export default function PlayerSelect() {
           //so drop the hole remembered from the previous one.
           sessionStorage.removeItem(`game_${game.id}_currentHole`);
           await setActiveGame(game.id, 1);
+          trackGameStarted({
+            signedIn: game.id != null,
+            holes,
+            players: names.length,
+            mapCourse: !!selectedCourse?.place_id,
+          });
           //Navigate to Play game page for the created game
           navigate(`/play/${game.id}`)
       }catch (e) {

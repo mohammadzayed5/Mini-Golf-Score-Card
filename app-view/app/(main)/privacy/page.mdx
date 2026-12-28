@@ -112,7 +112,7 @@ That is the whole list. Nothing is sold, and nobody is profiled.
 
 ### PostHog
 
-PostHog runs on this website and inside the app, and tells us things like which screens get opened and where people drop off.
+PostHog runs on this website and inside the app, and tells us things like which screens get opened and where people drop off. When a game starts or finishes, it also records how many players and holes there were, whether the game was shared or signed in, and whether a course from the map was picked. It does not record which course.
 
 We never call PostHog's identify function. Combined with the setting we use, that means **PostHog holds no profile for you at all** — events carry a random device ID and are never linked to your username, your scores, or the names you entered. Data is processed in the United States.
 

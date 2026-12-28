@@ -10,6 +10,7 @@ import ShareGameSheet from '../components/ShareGameSheet'
 import { getActiveGame, setActiveGame, clearActiveGame } from '../lib/activeGame'
 import { isScore, playerTotal, rankPlayers } from '../lib/scoring'
 import { POLL_MS, cellKey, mergePolledGame } from '../lib/sharedGame'
+import { trackGameFinished } from '../lib/track';
 import './shared.css'
 
 // Highest score one hole accepts (matches the API's MAX_HOLE_SCORE)
@@ -609,6 +610,7 @@ export default function Play({ sharedCode = null }) {
               <button
                 className="leaderboard-cta"
                 onClick={async () => {
+                  trackGameFinished(game);
                   //The round is over; stop offering to resume it
                   await clearActiveGame();
                   if (game?.id === null) {
