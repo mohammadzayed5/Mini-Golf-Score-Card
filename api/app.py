@@ -19,6 +19,7 @@ from oauth import bp as oauth_bp, api_bp as oauth_api_bp
 from mcp_server import bp as mcp_bp
 from database import init_db
 from rate_limits import limiter, init_limits
+from watchdog import Watchdog
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 # Runs init_db() at most once per process, off the request path so a slow
@@ -68,6 +69,8 @@ def create_app() -> Flask:
     #looks like it comes from the proxy and all users would share one rate limit.
     if is_production:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
+        #Restart the process if a request freezes (see watchdog.py)
+        app.wsgi_app = Watchdog(app.wsgi_app)
 
     #Rate limits (see rate_limits.py)
     init_limits(app)

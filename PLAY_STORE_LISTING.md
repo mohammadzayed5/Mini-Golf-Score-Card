@@ -1,6 +1,6 @@
 # Google Play listing (draft, nothing entered in Play Console yet)
 
-Package name: `com.MohammadZayed.minigolf` (same as iPhone). **It can never change after the first upload.**
+Package name: `com.minigolfscoretracker.app` (Android only; the iPhone app keeps its own ID). **It can never change after the first upload.**
 Version 1.4, code 1. Needs Android 6 or newer.
 
 ## Store listing

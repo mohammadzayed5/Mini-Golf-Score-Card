@@ -1,4 +1,4 @@
-package com.MohammadZayed.minigolf;
+package com.minigolfscoretracker.app;
 
 import com.getcapacitor.BridgeActivity;
 
