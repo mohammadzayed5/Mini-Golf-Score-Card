@@ -36,7 +36,7 @@ MADE FOR THE COURSE
 Course map data from OpenStreetMap contributors.
 
 ## Still to make
-- 512 x 512 icon, 1024 x 500 feature graphic, at least 2 phone screenshots
+- At least 2 phone screenshots. The icon and feature graphic are in `docs/play-store/`.
 
 ## App content answers (check each one before submitting)
 - **Ads:** No. Ads are switched off in the Android build. Change this if Android ad units are added.
