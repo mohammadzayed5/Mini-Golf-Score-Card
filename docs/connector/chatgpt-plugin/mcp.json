@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "mini-golf-score-tracker": {
+      "type": "streamable-http",
+      "url": "https://minigolfscoretracker.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://minigolfscoretracker.com/oauth/authorize",
+            "tokenUrl": "https://minigolfscoretracker.com/oauth/token",
+            "registrationUrl": "https://minigolfscoretracker.com/oauth/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

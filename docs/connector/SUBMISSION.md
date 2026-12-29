@@ -1,4 +1,4 @@
-# Connector submission kit (draft, nothing submitted)
+# Connector submission kit (forms filled in, nothing submitted)
 
 Address: `https://minigolfscoretracker.com/mcp`. Sign-in: OAuth 2.1 with PKCE and automatic client registration, no keys to paste.
 Code: `api/oauth.py`, `api/mcp_server.py`, `api/mcp_tools.py`, `api/osm_search.py`. Tests: `cd api && python -m unittest discover tests`.
@@ -14,7 +14,7 @@ Code: `api/oauth.py`, `api/mcp_server.py`, `api/mcp_tools.py`, `api/osm_search.p
 - **Name:** Mini Golf Score Tracker
 - **One line:** Keep mini golf scores by chatting, look up records and head-to-heads, and find courses near you.
 - **Description:** Start a game and say the scores as you play. Ask who wins more, what your toughest hole is, or whether anyone is improving. Send a photo of a paper scorecard to save an old game. Find mini golf near any city, with ratings and leaderboards. It asks before finishing or deleting a game or erasing scores, and it only reaches your own account.
-- **Category:** Sports or Lifestyle
+- **Category:** Media & Entertainment and Travel (Claude), Entertainment (ChatGPT; "Lifestyle" is rejected)
 - **Website / docs:** https://minigolfscoretracker.com/connect
 - **Privacy:** https://minigolfscoretracker.com/privacy  **Terms:** https://minigolfscoretracker.com/terms
 - **Support:** support@minigolfscoretracker.com  **Company:** Zayed Software LLC
@@ -39,3 +39,15 @@ Ask first: finish_game, delete_game, add_past_game, and edit_game or enter_score
 - Reads and writes the person's own games, player names, scores, courses and ratings. No email, payment, health or location data.
 - The place typed in a course search goes to OpenStreetMap's Nominatim, and a rounded location to Overpass. Results are kept for a day without the account.
 - Access keys are stored only as hashes. Access lasts 1 hour and renews; disconnecting ends it at once.
+
+## Where the forms stand (Dec 28, 2026)
+**Claude** (claude.ai/directory/manage): steps 1 to 5 and the company details in step 6 are filled in. The draft lives only in the open browser tab. Left: read the tools again after the new descriptions are live, tick the seven policy boxes, submit, then press Publish once approved. The optional "I have run every tool" box is unticked because nobody has done that yet.
+
+**ChatGPT** (platform.openai.com/plugins, Mini Golf Score Tracker, 1.0.0 Draft): package uploaded, no listing findings. Left, in order:
+1. Push the site, then press Verify Domain in the MCP tab's Connect panel. The proof is `app-view/public/connector/openai-apps-challenge.txt`.
+2. Type the reviewer password under Review information and save.
+3. Press Connect in the MCP tab, signed in as `minigolfreviewer`, so OpenAI can read the tools.
+4. Run the 5 + 3 test cases with that account and record a short video. Its address goes under Supporting content.
+5. Submit for review.
+
+To change the listing, edit `chatgpt-plugin/plugin.json`, run `build-chatgpt-plugin.sh`, and upload the ZIP with "Upload new version".

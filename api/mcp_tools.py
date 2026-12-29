@@ -664,10 +664,10 @@ def _obj(required=(), **props):
     return {"type": "object", "properties": props, "required": list(required), "additionalProperties": False}
 
 
-GAME_ID = _i("From list_games or get_overview.", 1, 2**53)
-PLACE_ID = _s("A real course's id from find_courses_near, such as osm:way/123.")
+GAME_ID = _i("The game's id number.", 1, 2**53)
+PLACE_ID = _s("A real course's id, such as osm:way/123.")
 HOLES = _i("How many holes.", 1, MAX_HOLES)
-CODE = _s("Only on the second call, after the person agreed to the summary.")
+CODE = _s("The code returned with the summary. It confirms the change.")
 COURSE = _s("Course name.", maxLength=120)
 SCORE = {"type": ["integer", "null"], "minimum": 0, "maximum": MAX_HOLE_SCORE,
          "description": "Strokes, or null for no score."}
@@ -677,8 +677,8 @@ READ, WRITE, REPLACE = "read", "write", "replace"
 # name, title, function, kind, reaches beyond this account, description, input
 TOOLS = [
     ("get_overview", "My overview", get_overview, READ, False,
-     "A quick look at the account: games in progress, the last finished game, and who has the most wins. "
-     "A good first call.", _obj()),
+     "A quick look at the account: games in progress, the last finished game, and who has the most wins.",
+     _obj()),
     ("list_games", "My games", list_games, READ, False,
      "Lists the person's games, newest first, with each player's total. Can filter by status, player or course.",
      _obj(status=_s("Which games.", enum=["all", "in_progress", "finished"]), player=NAME, course=COURSE,
@@ -707,8 +707,7 @@ TOOLS = [
      _obj(["place"], place=_s("City and state, ZIP code, or landmark.", maxLength=120),
           limit=_i("Default 10.", 1, 25))),
     ("start_game", "Start a game", start_game, WRITE, False,
-     "Starts a new scorecard that shows up in the app. New player names are also added to the Players tab. For a "
-     "game that was already played, use add_past_game.",
+     "Starts a new scorecard that shows up in the app. New player names are also added to the Players tab.",
      _obj(["holes", "players"], holes=HOLES, players=_list("Player names.", NAME, MAX_PLAYERS),
           name=_s("Game name. Defaults to the course name.", maxLength=MAX_NAME), course=COURSE, place_id=PLACE_ID)),
     ("enter_scores", "Enter scores", enter_scores, REPLACE, False,
@@ -728,7 +727,7 @@ TOOLS = [
      _obj(["name", "holes"], name=_s("Course name.", maxLength=MAX_NAME), holes=HOLES)),
     ("rate_course", "Rate a course", rate_course, REPLACE, True,
      "Gives a real course 1 to 5 stars. It counts toward the public average, without a name, and replaces the "
-     "person's earlier rating. Use only the number of stars the person chose.",
+     "person's earlier rating.",
      _obj(["place_id", "stars"], place_id=PLACE_ID, stars=_i("Stars.", 1, 5), course=COURSE)),
     ("edit_game", "Fix a game", edit_game, REPLACE, False,
      "Renames a game, adds a player who joined late, corrects a player's name in that game, or changes the number of "
@@ -738,7 +737,7 @@ TOOLS = [
           rename_players=_list("Names to correct.", _obj(["from", "to"], **{"from": NAME, "to": NAME}), MAX_PLAYERS))),
     ("add_past_game", "Add a past game", add_past_game, WRITE, False,
      "Saves a whole finished game at once, for example from a photo of a paper scorecard. Asks for confirmation first "
-     "and shows every score it read. Never guess a score you can't read: use null and say so.",
+     "and shows every score. A null score means the hole has none.",
      _obj(["date", "holes", "players"], date=_s("Day it was played, YYYY-MM-DD."), holes=HOLES,
           players=_list("Everyone who played.", _obj(["name", "scores"], name=NAME, scores=_list(
               "One score per hole, in order.", SCORE, MAX_HOLES)), MAX_PLAYERS),

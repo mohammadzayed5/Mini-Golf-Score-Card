@@ -28,7 +28,8 @@ INSTRUCTIONS = (
     "erase scores or change a finished game take two steps: the first call changes nothing and "
     "returns a summary and a confirm_code. Show the summary, and only after the person agrees "
     "call again with the same arguments plus the code. For a photo of a paper scorecard, read it, "
-    "use add_past_game, and point out any number you were unsure of. Times are UTC. Course "
+    "use add_past_game, send null for any score you can't read instead of guessing, and point out any "
+    "number you were unsure of. Rate a course only with the stars the person chose. Times are UTC. Course "
     "listings come from OpenStreetMap contributors; credit them when you show course details."
 )
 

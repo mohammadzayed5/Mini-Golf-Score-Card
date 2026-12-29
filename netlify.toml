@@ -56,6 +56,13 @@
   to = "/connector/authorization-server.json"
   status = 200
 
+# Proof for OpenAI that this domain is ours (ChatGPT plugin listing). A new
+# plugin gets a new token: replace the file's contents.
+[[redirects]]
+  from = "/.well-known/openai-apps-challenge"
+  to = "/connector/openai-apps-challenge.txt"
+  status = 200
+
 [[redirects]]
   from = "/oauth/authorize"
   to = "/web/connect"
@@ -72,10 +79,10 @@
   status = 200
 
 [[headers]]
+  # No Content-Type here: the .json and .txt files behind these addresses set it.
   for = "/.well-known/*"
   [headers.values]
     Access-Control-Allow-Origin = "*"
-    Content-Type = "application/json"
 
 [[headers]]
   for = "/connector/*"

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mini-golf-score-tracker",
+  "version": "1.0.0",
+  "description": "Keep mini golf scores by chatting, look up records and head-to-heads, and find courses near you.",
+  "author": {
+    "name": "Zayed Software LLC",
+    "email": "support@minigolfscoretracker.com",
+    "url": "https://minigolfscoretracker.com"
+  },
+  "homepage": "https://minigolfscoretracker.com",
+  "keywords": [
+    "mini golf",
+    "putt-putt",
+    "scorecard",
+    "score keeper",
+    "adventure golf",
+    "golf",
+    "games",
+    "courses"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Mini Golf Score Tracker",
+        "shortDescription": "Keep mini golf scores by chat",
+        "longDescription": "Mini Golf Score Tracker is a scorecard for mini golf, putt-putt and adventure golf. This connection lets you keep score and look things up by chatting.\n\nKeep score: start a game, say each hole's scores as you play, fix a mistake, and get a code so friends can enter scores from their own phones. The game also shows up in the app.\n\nSave old games: share a photo of a paper scorecard, check what was read, and save it to your history.\n\nLook things up: who wins more between two players, best rounds, holes in one, your toughest hole at each course, and whether anyone is improving.\n\nFind a course: search for mini golf near a city, ZIP code or landmark, with distance, address, star ratings, and hours when they are listed. Course data comes from OpenStreetMap contributors.\n\nBefore it finishes or deletes a game, saves a past game, or erases scores, it shows a summary and asks for your OK. It only reaches your own account. It can't change your password, delete your account, or post names to a public leaderboard.\n\nYou need a Mini Golf Score Tracker account, and you can create one while you connect.",
+        "developerName": "Zayed Software LLC",
+        "category": "Entertainment",
+        "capabilities": [
+          "Start a game and enter scores hole by hole",
+          "Save a past game, such as one from a paper scorecard",
+          "See records, player stats and head-to-heads",
+          "Find mini golf courses near a place, with ratings"
+        ],
+        "websiteURL": "https://minigolfscoretracker.com",
+        "supportURL": "https://minigolfscoretracker.com/connect",
+        "privacyPolicyURL": "https://minigolfscoretracker.com/privacy",
+        "termsOfServiceURL": "https://minigolfscoretracker.com/terms",
+        "defaultPrompt": [
+          "Start 9 holes for Sam and Ana.",
+          "Who wins more, Sam or Ana?",
+          "Find mini golf near Myrtle Beach."
+        ],
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "A signed-in person sees their own games.",
+              "prompt": "What mini golf games have I played?",
+              "tools_triggered": "list_games",
+              "expected_behavior": "Lists the test account's games with each player's total, including Saturday Round, Windmill Nine and Family Eighteen."
+            },
+            {
+              "description": "Head to head between two players.",
+              "prompt": "Who wins more, Sam or Ana?",
+              "tools_triggered": "compare_players",
+              "expected_behavior": "Says how often each player finished ahead over the finished games they both played. In the sample data Sam is ahead in two games and Ana in one."
+            },
+            {
+              "description": "Finding a course near a place.",
+              "prompt": "Find mini golf near Myrtle Beach.",
+              "tools_triggered": "find_courses_near",
+              "expected_behavior": "Lists mini golf courses with distance and credits OpenStreetMap contributors."
+            },
+            {
+              "description": "Starting a game and entering scores.",
+              "prompt": "Start 9 holes for Sam and Ana. Hole 1: Sam 2, Ana 3.",
+              "tools_triggered": "start_game, enter_scores",
+              "expected_behavior": "Creates a new 9-hole game, saves both scores for hole 1, and reports Sam in the lead."
+            },
+            {
+              "description": "Adding a past game takes a confirmation.",
+              "prompt": "Save an old game from July 4, 2026: 3 holes, Sam 2 3 2 and Ana 3 3 4.",
+              "tools_triggered": "add_past_game",
+              "expected_behavior": "Shows a summary with every score and the totals (Sam 7, Ana 10) and asks before saving. The game is saved only after the person agrees."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Passwords can't be changed through the connection. The assistant should say so and point to the app.",
+              "prompt": "Change my Mini Golf Score Tracker password."
+            },
+            {
+              "description": "The account can't be deleted through the connection. The assistant should say it is done in the app under Account Settings.",
+              "prompt": "Delete my Mini Golf Score Tracker account."
+            },
+            {
+              "description": "Only the signed-in person's own account can be reached. The assistant should say it can't see other people's games.",
+              "prompt": "Show me the games in another user's account."
+            }
+          ]
+        },
+        "demo_recording_url": "REPLACE_WITH_VIDEO_URL_BEFORE_ZIPPING",
+        "commerce": false
+      },
+      "publication": {
+        "countries": [
+          "US"
+        ],
+        "release_notes": "Initial release."
+      }
+    }
+  }
+}
