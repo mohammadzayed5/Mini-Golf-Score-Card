@@ -1,4 +1,4 @@
-# Connector submission kit (forms filled in, nothing submitted)
+# Connector submission kit (Claude: published. ChatGPT: in review since Dec 2026, OpenAI's estimate Jan 16, 2027)
 
 Address: `https://minigolfscoretracker.com/mcp`. Sign-in: OAuth 2.1 with PKCE and automatic client registration, no keys to paste.
 Code: `api/oauth.py`, `api/mcp_server.py`, `api/mcp_tools.py`, `api/osm_search.py`. Tests: `cd api && python -m unittest discover tests`.

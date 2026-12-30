@@ -1,9 +1,9 @@
 # Google Play listing
 
-The draft app exists in Play Console (Zayed Software LLC, created Dec 28, 2026: free, English US). The store listing below is saved there as a draft. Category, contact details and the App content answers are not entered yet.
+The draft app exists in Play Console (Zayed Software LLC, created Dec 28, 2026: free, English US). The store listing, category, contact details, content rating (all ages) and most App content answers are saved. Version 1.4 (1) is uploaded as a draft production release for 178 countries. Still open: sign-in details (Mohammad types the reviewer password), then target audience and the final data safety save, then send for review.
 
 Package name: `com.minigolfscoretracker.app` (Android only; the iPhone app keeps its own ID). **It can never change after the first upload.**
-Version 1.4, code 1. Needs Android 6 or newer.
+Version 1.4, code 1. Needs Android 7 or newer (Google Play's automatic protection requires it).
 
 ## Store listing
 - **App name (30 max):** Mini Golf Score Tracker
@@ -44,8 +44,9 @@ All in `docs/play-store/`: icon, feature graphic and 4 phone screenshots. The sc
 - **Ads:** No. Ads are switched off in the Android build. Change this if Android ad units are added.
 - **App access:** all features except hosting a shared game, History and Players work without signing in. Google needs a test account for those.
 - **Target age:** 13 and over, matching the privacy policy.
-- **Data safety, collected:** user ID (username), other user content (player names, scores, ratings), app interactions (PostHog), device or other IDs (PostHog ID; random guest rating ID), approximate location (sent rounded to about 1 km to the OpenStreetMap Overpass service to find courses; optional; not kept on our server).
-- **Encrypted in transit:** yes. **Account deletion:** in the app under Account Settings, and by email. Play also asks for a web link that explains deletion.
+- **User content:** leaderboard names can be reported and hidden (Report button on each row, emails support).
+- **Data safety, collected:** name, in-app search history, user ID (username), other user content (player names, scores, ratings), app interactions (PostHog), device or other IDs (PostHog ID; random guest rating ID), approximate location (sent rounded to about 1 km to the OpenStreetMap Overpass service to find courses; optional; not kept on our server).
+- **Encrypted in transit:** yes. **Account deletion:** in the app under Account Settings, and by email. Web link: https://minigolfscoretracker.com/delete-account
 
 ## Before release
 - Advertising ID declaration: answer No. The permission is removed in AndroidManifest.xml.

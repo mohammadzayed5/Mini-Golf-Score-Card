@@ -26,6 +26,18 @@ function formatDate(value) {
     return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+const SUPPORT_EMAIL = 'support@minigolfscoretracker.com';
+const HIDDEN_KEY = 'hiddenLeaderboardEntries';
+
+function readHidden() {
+    try {
+        const list = JSON.parse(localStorage.getItem(HIDDEN_KEY));
+        return Array.isArray(list) ? list : [];
+    } catch {
+        return [];
+    }
+}
+
 /**
  * Best rounds at one real course: /course/:placeId/leaderboard
  * Only games whose host chose "Post scores to the course leaderboard", and
@@ -43,6 +55,10 @@ export default function CourseLeaderboard() {
     const [data, setData] = useState(null);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(true);
+    // Entries this person reported. Names are free text, so the app stores
+    // require a way to report one and stop seeing it.
+    const [hidden, setHidden] = useState(readHidden);
+    const [reported, setReported] = useState(false);
 
     useEffect(() => {
         let stop = false;
@@ -71,6 +87,23 @@ export default function CourseLeaderboard() {
     const name = data?.place_name || location.state?.placeName || 'Course leaderboard';
     const entries = data?.entries ?? [];
     const available = data?.available_holes ?? [];
+    const entryKey = (e) => `${placeId}|${e.player_name}|${e.played_at}`;
+
+    function reportEntry(e) {
+        const next = [...hidden, entryKey(e)].slice(-200);
+        setHidden(next);
+        setReported(true);
+        try {
+            localStorage.setItem(HIDDEN_KEY, JSON.stringify(next));
+        } catch {
+            // Storage full or blocked: it stays hidden until the page closes.
+        }
+        const subject = encodeURIComponent('Report a leaderboard name');
+        const body = encodeURIComponent(
+            `Course: ${name} (${placeId})\nName: ${e.player_name}\nPlayed: ${e.played_at}\nTotal: ${e.total}\n\nWhat is wrong with it?\n`
+        );
+        window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+    }
 
     return (
         <main className="page course-lb">
@@ -106,6 +139,12 @@ export default function CourseLeaderboard() {
             {error && <p className="error" role="alert">{error}</p>}
             {loading && !data && !error && <p className="course-lb-sub">Loading…</p>}
 
+            {reported && (
+                <p className="course-lb-sub" role="status">
+                    That entry is now hidden on this device. If your email app didn’t open, write to {SUPPORT_EMAIL} so we can review it.
+                </p>
+            )}
+
             {!error && data && entries.length === 0 && (
                 <div className="lb-empty">
                     <p><strong>No rounds yet{period === 'week' ? ' this week' : ''}.</strong></p>
@@ -119,7 +158,7 @@ export default function CourseLeaderboard() {
                         <p className="course-lb-sub">{data.holes}-hole rounds</p>
                     )}
                     <ol className="lb-list">
-                        {entries.map((e, i) => (
+                        {entries.map((e, i) => hidden.includes(entryKey(e)) ? null : (
                             <li key={`${e.player_name}-${e.played_at}-${i}`} className={`lb-row ${i === 0 ? 'first' : ''}`}>
                                 <span className="lb-rank">{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</span>
                                 <span className="lb-who">
@@ -127,6 +166,12 @@ export default function CourseLeaderboard() {
                                     <span className="lb-date">{formatDate(e.played_at)}</span>
                                 </span>
                                 <span className="lb-total">{e.total}</span>
+                                <button
+                                    type="button"
+                                    className="lb-report"
+                                    aria-label={`Report ${e.player_name}`}
+                                    onClick={() => reportEntry(e)}
+                                >Report</button>
                             </li>
                         ))}
                     </ol>
