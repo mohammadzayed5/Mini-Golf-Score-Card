@@ -41,7 +41,8 @@ const CORE_PAGES: readonly CorePage[] = [
   { path: "/connect", lastModified: "2026-12-28", changeFrequency: "monthly", priority: 0.6 },
   { path: "/contact", lastModified: "2026-08-23", changeFrequency: "yearly", priority: 0.5 },
   { path: "/release-notes", lastModified: "2026-02-10", changeFrequency: "monthly", priority: 0.4 },
-  { path: "/privacy", lastModified: "2026-12-28", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/privacy", lastModified: "2026-12-29", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/delete-account", lastModified: "2026-12-29", changeFrequency: "yearly", priority: 0.3 },
   { path: "/terms", lastModified: "2026-08-23", changeFrequency: "yearly", priority: 0.3 },
 ];
 
